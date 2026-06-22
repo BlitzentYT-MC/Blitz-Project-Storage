@@ -4,14 +4,23 @@ on load:
     set {str.msg} to "&c&lStrength&r"
     set {end.msg} to "&3&lEndurance&r"
     set {agi.msg} to "&e&lAgility&r"
-    set {wis.msg} to "&d&lWisdom&r"
-    set {luc.msg} to "&a&lLuck&r"
+    set {wis.msg} to "&5&lWisdom&r"
+    set {luc.msg} to "&2&lLuck&r"
     set {pt.msg} to "&b&lAvailable Points&r"
-    set {tab::stats::1::*} to "check", and "upgrade"
-    set {monster::t1::*} to ""
-    set {monster::t2::*} to ""
-    set {monster::t3::*} to ""
-
+    set {xp.msg} to "&d&lEXP&r"
+    set {lvl.msg} to "&a&lLevel&r"
+every 10 ticks:
+    if nbt tag "rpg:player" of {_p} is not true:
+        set nbt tag "rpg:strength" of {_p} to 2
+        set nbt tag "rpg:endurance" of {_p} to 2
+        set nbt tag "rpg:agility" of {_p} to 2
+        set nbt tag "rpg:wisdom" of {_p} to 2
+        set nbt tag "rpg:luck" of {_p} to 2
+        set nbt tag "rpg:available" of {_p} to 3
+        set nbt tag "rpg:level" of {_p} to 1
+        set nbt tag "rpg:xp" of {_p} to 0
+        set nbt tag "rpg:player" of {_p} to true
+        set nbt tag "rpg:total" of {_p} to 10
 function divLine(layer: text, p: player):
     if {_layer} is "top":
         send "                                 " to {_p}
@@ -20,69 +29,66 @@ function divLine(layer: text, p: player):
         send "%{DivLine}%" to {_p}
         send "                                 " to {_p}
 function setMonsterStat(mob: entity):
-    set {_randMulti} to random integer between 2 and 10
-    set {monster::strength::%{_mob}%} to (2 * {_randMulti})
-    set {monster::luck::%{_mob}%} to (2 * {_randMulti})
-    set {monster::endurance::%{_mob}%} to (2 * {_randMulti})
-    set {monster::wisdom::%{_mob}%} to (2 * {_randMulti})
-    set {monster::agility::%{_mob}%} to (2 * {_randMulti})
-    set {monster::exp::%{_mob}%} to (10 * {_randMulti})
-    set {monster::tot::%{_mob}%} to ({monster::strength::%{_mob}%} + {monster::luck::%{_mob}%} + {monster::endurance::%{_mob}%} + {monster::wisdom::%{_mob}%} + {monster::agility::%{_mob}%})
-on spawn:
-    if event-entity is alive:
-        if event-entity is not a player:
-            set {_type} to "%type of entity%"
-            set {_mob} to entity
-            setMonsterStat({_mob})
-            set {_stats} to {monster::tot::%{_mob}%}
-            if {_stats} is between 1 and 20:
-                add {_mob} to {monster::t1::*}
-                set {_tier} to 1
-                set {tierMsg::%{_mob}%} to "&f[&a&lT1&f]"
-            else if {_stats} is between 21 and 40:
-                add {_mob} to {monster::t2::*}
-                set {_tier} to 2
-                set {tierMsg::%{_mob}%} to "&f[&6&lT2&f]"
-            else if {_stats} is between 41 and 60:
-                add {_mob} to {monster::t3::*}
-                set {_tier} to 3
-                set {tierMsg::%{_mob}%} to "&f[&c&lT3&f]"
+    set {_randStat} to random integer between 1 and 100
+    if {_randStat} is between 1 and 10:
+        set nbt tag "rpg:monsterTier" of {_mob} to 1
+    else if {_randStat} is between 11 and 20:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 2
+    else if {_randStat} is between 21 and 30:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 3
+    else if {_randStat} is between 31 and 40:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 4
+    else if {_randStat} is between 41 and 50:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 5
+    else if {_randStat} is between 51 and 60:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 6
+    else if {_randStat} is between 61 and 70:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 7
+    else if {_randStat} is between 71 and 80:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 8
+    else if {_randStat} is between 81 and 90:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 9
+    else if {_randStat} is between 91 and 100:
+        set set nbt tag "rpg:monsterTier" of {_mob} to 10
+    set nbt tag "rpg:strength" of {_mob} to {_randStat}
+    set nbt tag "rpg:endurance" of {_mob} to {_randStat}
+    set nbt tag "rpg:agility" of {_mob} to {_randStat}
+    set nbt tag "rpg:totalStat" of {_mob} to (3 * {_randStat})
 function sendStat(stat: text, p: player):
+    set {_str} to nbt tag "rpg:strength" of {_p}
+    set {_end} to nbt tag "rpg:endurance" of {_p}
+    set {_agi} to nbt tag "rpg:agility" of {_p}
+    set {_wis} to nbt tag "rpg:wisdom" of {_p}
+    set {_luc} to nbt tag "rpg:luck" of {_p}
+    set {_pts} to nbt tag "rpg:available" of {_p}
+    set {_lvl} to nbt tag "rpg:level" of {_p}
+    set {_xp} to nbt tag "rpg:xp" of {_p}
     if {_stat} is "all":
-        send "&6&lSTATS:" to {_p}
-        send "%{str.msg}%: %{player::strength::%{_p}%}%" to {_p}
-        send "%{end.msg}%: %{player::endurance::%{_p}%}%" to {_p}
-        send "%{agi.msg}%: %{player::agility::%{_p}%}%" to {_p}
-        send "%{wis.msg}%: %{player::wisdom::%{_p}%}%" to {_p}
-        send "%{luc.msg}%: %{player::luck::%{_p}%}%" to {_p}
-        send "%{pt.msg}%: %{player::pts::%{_p}%}%" to {_p}
+        send "&6&l&uSTATS:" to {_p}
+        send "%{str.msg}%: %{_str}%" to {_p}
+        send "%{end.msg}%: %{_end}%" to {_p}
+        send "%{agi.msg}%: %{_agi}%" to {_p}
+        send "%{wis.msg}%: %{_wis}%" to {_p}
+        send "%{luc.msg}%: %{_luc}%" to {_p}
+        send "%{pt.msg}%: %{_pts}%" to {_p}
+        send "%{lvl.msg}%: %{_lvl}%" to {_p}
+        send "%{xp.msg}%: %{_xp}%" to {_p}
     if {_stat} is "strength":
-        send "%{str.msg}%: %{player::strength::%{_p}%}%" to {_p}
+        send "%{str.msg}%: %{_str}%" to {_p}
     if {_stat} is "endurance":
-        send "%{end.msg}%: %{player::endurance::%{_p}%}%" to {_p}
+        send "%{end.msg}%: %{_end}%" to {_p}
     if {_stat} is "agility":
-        send "%{agi.msg}%: %{player::agility::%{_p}%}%" to {_p}
+        send "%{agi.msg}%: %{_agi}%" to {_p}
     if {_stat} is "wisdom":
-        send "%{wis.msg}%: %{player::wisdom::%{_p}%}%" to {_p}
+        send "%{wis.msg}%: %{_wis}%" to {_p}
     if {_stat} is "luck":
-        send "%{luc.msg}%: %{player::luck::%{_p}%}%" to {_p}
+        send "%{luc.msg}%: %{_luc}%" to {_p}
     if {_stat} is "points":
-        send "%{pt.msg}%: %{player::pts::%{_p}%}%" to {_p}
-    if {_stat} is "header":
-        send "&6&lSTATS:" to {_p}
-function checkStatsAreSet(player: player):
-    set {_p} to {_player}
-    if {joined.%{_p}%} is not set:
-        set {player::strength::%{_p}%} to 2
-        set {player::luck::%{_p}%} to 2
-        set {player::endurance::%{_p}%} to 2
-        set {player::wisdom::%{_p}%} to 2
-        set {player::agility::%{_p}%} to 2
-        set {player::pts::%{_p}%} to 3
-        set {player::xp::%{_p}%} to 0
-        set {player::lvl::%{_p}%} to 1
-        set {joined::%{_p}%} to 1
-        set {player::tot::%{_p}%} to ({player::strength::%{_p}%} + {player::luck::%{_p}%} + {player::endurance::%{_p}%} + {player::wisdom::%{_p}%} + {player::agility::%{_p}%})
+        send "%{pt.msg}%: %{_pts}%" to {_p}
+    if {_stat} is "level":
+        send "%{lvl.msg}%: %{_lvl}%" to {_p}
+    if {_stat} is "xp":
+        send "%{xp.msg}%: %{_xp}%" to {_p}
 function msgForm(toChange: text):: text:
     set {_toChg} to lowercase {_toChange}
     if {_toChg} is "strength":
@@ -99,18 +105,20 @@ function msgForm(toChange: text):: text:
         return {pt.msg}
 
 function checkLvl(p: player):
-    set {_rand} to random integer between ({player:lvl::%{_p}%} * 2) and ({player::lvl::%{_p}%} * 10)
-    set {_xp2Lvl} to ({player::lvl::%{_p}%} * {_rand})
-    if {player::xp::%{_p}%} is greater than or equal to {_xp2Lvl}:
-        set {_dif} to ({player::xp::%{_p}%} - {_xp2Lvl})
-        add 1 to {player::lvl::%{_p}%}
-        set {player::xp::%{_p}%} to {_dif}
+    set {_lvl} to nbt tag "rpg:level" of {_p}
+    set {_xp} to nbt tag "rpg:xp" of {_p}
+    set {_xp2Lvl} to ({_lvl} * 100)
+    if {_xp} is greater than or equal to {_xp2Lvl}:
+        set {_dif} to ({_xp} - {_xp2Lvl})
+        add 1 to nbt tag "rpg:level" of {_p}
+        set {_lvl} to nbt tag "rpg:level" of {_p}
+        set nbt tag "rpg:xp" of {_p} to {_dif}
         divLine("top", {_p})
         send "&aYou have leveled up!" to {_p}
-        send "&aNew Level: %{player::lvl::%{_p}%}%" to {_p}
+        send "&aNew Level: %{_lvl}%" to {_p}
         divLine("bottom", {_p})
-    set {_xp2Lvl} to ({player::lvl::%{_p}%} * {_rand})
-    send "&d&lEXP: %{player::xp::%{_p}%}%/%{_xp2Lvl}%" to {_p}
+    set {_xp2Lvl} to ({_lvl} * 100)
+    send "&d&lEXP: %{_dif}%/%{_xp2Lvl}%" to {_p}
 
 on damage:
     if attacker is a player:
@@ -118,15 +126,15 @@ on damage:
         set {_a} to attacker
         if victim is a player:
             set {_v} to victim
-            set {_dmg} to ({player::strength::%{_a}%} * 0.5)
-            set {_res} to ({player::endurance::%{_v}%} * 0.5)
+            set {_dmg} to nbt tag "rpg:strength" of {_a}
+            set {_res} to nbt tag "rpg:endurance" of {_v}
         else:
             set {_v} to victim
-            set {_dmg} to ({player::strength::%{_a}%} * 0.5)
-            set {_res} to ({monster::endurance::%{_v}%} * 0.5)
+            set {_dmg} to nbt tag "rpg:strength" of {_a}
+            set {_res} to nbt tag "rpg:endurance" of {_v}
         set {_act} to ({_dmg} - {_res})
         if {_act} is less than 0.5:
-            set {_act} to 0.5
+            set {_act} to 1
         damage {_v} by {_act}
         send "&f%{_a}%&c has attacked you!" to {_v}
         send "&cYou have attacked &f%{_v}%&c!" to {_a}
@@ -138,21 +146,18 @@ on death of player:
             stop
         if {_v} is not a player:
             stop
-        set {_xp} to random integer between ({player::tot::%{_v}%} / 2) and ({player::tot::%{_v}%} * 2)
-        add {_xp} to {player::xp::%{_k}%}
-        send "&aYou have gained %{_xp}% XP!"
+        set {_tot} to nbt tag "rpg:total" of {_v}
+        set {_xp} to random integer between ({_tot} / 2) and ({_tot} * 2)
+        add {_xp} to nbt tag "rpg:xp" of {_k}
+        send "&aYou have gained %{_xp}% XP!" to {_k}
         checkLvl({_p})
 
-on join:
-    set {_p} to player
-    checkStatsAreSet({_p})
 on tab complete of "/stats":
     set tab completions for position 1 to "check", "reset", and "upgrade"
     set tab completions for position 2 to {stats::*}
 command /stats <text> [<text>]:
     trigger:
         set {_p} to player
-        checkStatsAreSet({_p})
         if arg-2 is set:
             set {_arg2} to lowercase arg-2
         else:
@@ -176,15 +181,17 @@ command /stats <text> [<text>]:
                     send "&cMust enter an existing stat!" to {_p}
         else if {_arg1} is "upgrade":
             if {stats::*} contains {_arg2}:
-                set {_toUpg} to {_arg2}
+                set {_pts} to nbt tag "rpg:available" of {_p}
                 if {player::pts::%{_p}%} is greater than or equal to 1:
-                    add 1 to {player::%{_toUpg}%::%{_p}%}
-                    remove 1 from {player::pts::%{_p}%}
-                    set {_msgFrm} to msgForm({_toUpg})
+                    add 1 to nbt tag "rpg:%{_arg2}%" of {_p}
+                    remove 1 from nbt tag "rpg:available" of {_p}
+                    remove 1 from {_pts}
+                    set {_toUpg} to nbt tag "rpg:%{_arg2}%" of {_p}
+                    set {_msgFrm} to msgForm({_arg2})
                     divLine("top", {_p})
-                    send "&aAdded 1 point to %{_msgFrm}%!"
-                    send "&aNew level of %{_msgFrm}%: %{player::%{_toUpg}%::%{_p}%}%"
-                    send "&aNew amount of %{pt.msg}%: %{player::pts::%{_p}%}%"
+                    send "&aAdded 1 point to %{_msgFrm}%!" to {_p}
+                    send "&aNew level of %{_msgFrm}%: %{_toUpg}%" to {_p}
+                    send "&aNew amount of %{pt.msg}%: %{_pts}%" to {_p}
                     divLine("bottom", {_p})
                 else:
                     send "&cMust have at least 1 available stat point!" to {_p}
@@ -192,13 +199,15 @@ command /stats <text> [<text>]:
                 send "&cMust enter an existing stat!" to {_p}
         else if {_arg1} is "reset":
             if {_p} is op:
-                set {player::strength::%{_p}%} to 2
-                set {player::endurance::%{_p}%} to 2
-                set {player::agility::%{_p}%} to 2
-                set {player::wisdom::%{_p}%} to 2
-                set {player::luck::%{_p}%} to 2
-                set {player::pts::%{_p}%} to 3
-                set {player::xp::%{_p}%} to 0
-                set {player::lvl:%{_p}%} to 1
+                set nbt tag "rpg:strength" of {_p} to 2
+                set nbt tag "rpg:endurance" of {_p} to 2
+                set nbt tag "rpg:agility" of {_p} to 2
+                set nbt tag "rpg:wisdom" of {_p} to 2
+                set nbt tag "rpg:luck" of {_p} to 2
+                set nbt tag "rpg:available" of {_p} to 3
+                set nbt tag "rpg:level" of {_p} to 1
+                set nbt tag "rpg:xp" of {_p} to 0
+                set nbt tag "rpg:player" of {_p} to true
+                set nbt tag "rpg:total" of {_p} to 10
                 send "&cReset all stats!" to {_p}
 

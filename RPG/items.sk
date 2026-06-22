@@ -47,11 +47,11 @@ on tool change:
         set {_agiReq} to nbt tag "rpg:agiReq" of {_t}
         set {_lucReq} to nbt tag "rpg:lucReq" of {_t}
         set {_pwr} to nbt tag "rpg:pwr" of {_t}
-        set {_lvl} to {player::lvl::%{_p}%}
-        set {_str} to {player::strength::%{_p}%}
-        set {_end} to {player::endurance::%{_p}%}
-        set {_agi} to {player::agility::%{_p}%}
-        set {_luc} to {player::luck::%{_p}%}
+        set {_lvl} to nbt tag "rpg:level" of {_p}
+        set {_str} to nbt tag "rpg:strength" of {_p}
+        set {_end} to nbt tag "rpg:endurance" of {_p}
+        set {_agi} to nbt tag "rpg:agility" of {_p}
+        set {_luc} to nbt tag "rpg:luck" of {_p}
         if {_lvl} is greater than or equal to {_lvlReq}:
             if {_str} is greater than or equal to {_strReq}:
                 if {_end} is greater than or equal to {_endReq}:
