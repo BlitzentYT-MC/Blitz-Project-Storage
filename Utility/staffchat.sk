@@ -1,0 +1,29 @@
+on load:
+    set {sc_prefix} to "&c&lSTAFF &f>>&d"
+
+
+command /staffchat [<text>]:
+    aliases: sc, staffc, chatstaff, staff
+    permission: blitzchat.use
+    description: "Send a message to all online staff members. (And only staff members)"
+    trigger:
+        set {_p} to player
+        if arg-1 is set:
+            set {_msg} to "%{sc_prefix}% %name of player% &f> &e%arg-1%"
+            loop all players:
+                if loop-player has permission "blitzchat.use":
+                    send "%{_msg}%" to {_r}
+        else:
+            set {chat.%{_p}%} to 2
+            send "&cYou have been set to the Staff Chat! Run /staffchat again to toggle off!" to {_p}
+
+
+on chat:
+    set {_p} to player
+    if {chat.%{_p}%} is 2:
+        if {_p} has permission "blitzchat.use":
+            set {_rawmsg} to message
+            set {_msg} to "%{sc_prefix}% %name of player% &f> &e%{_rawmsg}%"
+            loop all players:
+                if loop-player has permission "blitzchat.use":
+                    send "%{_msg}%" to {_r}
