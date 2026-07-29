@@ -1,29 +1,46 @@
 on load:
-    set {sc_prefix} to "&c&lSTAFF &f>>&d"
+    set {sc_prefix} to "&c&lSTAFF&f"
+on first join:
+      set {chat.%{_p}%} to 1 #General Chat
 
 
 command /staffchat [<text>]:
     aliases: sc, staffc, chatstaff, staff
     permission: blitzchat.use
+    permission message: &e&lBlitzChat &f> &dYou must have the permission blitzchat.use in order to use staff chat! Contact the staff management if you need help!
     description: "Send a message to all online staff members. (And only staff members)"
     trigger:
         set {_p} to player
         if arg-1 is set:
-            set {_msg} to "%{sc_prefix}% %name of player% &f> &e%arg-1%"
+            set {_msg} to "%{sc_prefix}% %name of player% > &e%arg-1%"
+            send "%{_msg}%" to {_p}
             loop all players:
                 if loop-player has permission "blitzchat.use":
+                    set {_r} to loop-player
                     send "%{_msg}%" to {_r}
+                    play sound "minecraft:entity.experience_orb.pickup" at volume 0.5 for {_r}
         else:
-            set {chat.%{_p}%} to 2
-            send "&cYou have been set to the Staff Chat! Run /staffchat again to toggle off!" to {_p}
+            if {chat.%{_p}%} is not 2:
+                set {chat.%{_p}%} to 2
+                send "&e&lBlitzChat &f> &dYou have enabled Staff Chat! Run /staffchat again to disable it!" to {_p}
+            else:
+                set {chat.%{_p}%} to 1
+                send "&e&lBlitzChat &f> &dYou have disabled Staff Chat! Run /staffchat again to enable it!" to {_p}
 
 
 on chat:
     set {_p} to player
     if {chat.%{_p}%} is 2:
         if {_p} has permission "blitzchat.use":
+            cancel event
             set {_rawmsg} to message
-            set {_msg} to "%{sc_prefix}% %name of player% &f> &e%{_rawmsg}%"
+            set {_msg} to "%{sc_prefix}% %name of player% > &e%{_rawmsg}%"
+            send "%{_msg}%" to {_p}
             loop all players:
                 if loop-player has permission "blitzchat.use":
+                    set {_r} to loop-player
                     send "%{_msg}%" to {_r}
+                    play sound "minecraft:entity.experience_orb.pickup" at volume 0.5 for {_r}
+        else:
+            set {chat.%{_p}%} to 1
+            send "&e&lBlitzChat &f> &dYou are now no longer able to use staff chat. Switching you back to general chat! &o(If you believe this is a mistake, contact a server administrator)"
