@@ -1,0 +1,31 @@
+
+
+on tab complete of "/punish":
+    set tab completions for position 1 to all players
+    set tab completions for position 2 to numbers from 1 to 8
+#function punishment(tier: num, p: player) :: text:
+
+
+command /punish [<player>]:
+    permission: "blitzpunish.use"
+    trigger:
+        set {_user} to sender
+        set {_toPunish} to arg-1
+        set {_gui} to chest inventory named "Punish GUI" with 1 row
+        set slot 0 of {_gui} to coal named "Tier 1"
+        set slot 1 of {_gui} to copper ingot named "Tier 2"
+        set slot 2 of {_gui} to iron ingot named "Tier 3"
+        set slot 3 of {_gui} to gold ingot named "Tier 4"
+        set slot 4 of {_gui} to emerald named "Tier 5"
+        set slot 5 of {_gui} to diamond named "Tier 6"
+        set slot 6 of {_gui} to netherite ingot named "Tier 7"
+        set slot 7 of {_gui} to nether star named "Tier 8"
+        open {_gui} to {_user}
+on inventory click:
+    if name of open inventory is "Punish GUI":
+        cancel event
+        if event-item is coal named "Tier 1":
+            send "T1 Punishments to be added" to event-player
+        else:
+            send "To be added" to event-player
+
