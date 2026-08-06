@@ -1,31 +1,574 @@
+###############################################
+# Blitz Punish System - Full Clean Rewrite
+###############################################
 
+# -------------------------
+# Tier Selector GUI
+# -------------------------
 
-on tab complete of "/punish":
-    set tab completions for position 1 to all players
-    set tab completions for position 2 to numbers from 1 to 8
-#function punishment(tier: num, p: player) :: text:
+function openPunishGUI(p: player):
+    set {_gui} to chest inventory named "&cPunish GUI" with 1 row
+    set slot 0 of {_gui} to coal named "Tier 1"
+    set slot 1 of {_gui} to copper ingot named "Tier 2"
+    set slot 2 of {_gui} to iron ingot named "Tier 3"
+    set slot 3 of {_gui} to gold ingot named "Tier 4"
+    set slot 4 of {_gui} to emerald named "Tier 5"
+    set slot 5 of {_gui} to diamond named "Tier 6"
+    set slot 6 of {_gui} to netherite ingot named "Tier 7"
+    set slot 7 of {_gui} to nether star named "Tier 8"
+    set slot 8 of {_gui} to redstone named "False Punishment"
+    open {_gui} to {_p}
 
+# -------------------------
+# Tier GUIs
+# -------------------------
 
-command /punish [<player>]:
+function openT1GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 1 Punishments" with 1 row
+    set slot 0 of {_gui} to redstone named "&cChoose Rule Broken >>" with lore "&8If the rule is not here, check another tier!"
+    set slot 2 of {_gui} to paper named "&cExcessive Caps"
+    set slot 3 of {_gui} to paper named "&cSpamming"
+    set slot 4 of {_gui} to paper named "&cNon-English in Public Chat"
+    set slot 5 of {_gui} to paper named "&cMild Toxicity"
+    set slot 6 of {_gui} to paper named "&cIgnoring Staff"
+    open {_gui} to {_p}
+
+function openT2GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 2 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cHarassment"
+    set slot 3 of {_gui} to paper named "&cDisrespect"
+    set slot 4 of {_gui} to paper named "&cRepeated Toxicity"
+    open {_gui} to {_p}
+
+function openT3GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 3 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cSlurs"
+    set slot 3 of {_gui} to paper named "&cHate Symbols"
+    set slot 4 of {_gui} to paper named "&cSexual/Extremist Content"
+    open {_gui} to {_p}
+
+function openT4GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 4 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cAdvertising"
+    set slot 3 of {_gui} to paper named "&cSlur + Leave"
+    set slot 4 of {_gui} to paper named "&cJoin → Break Rule → Leave"
+    open {_gui} to {_p}
+
+function openT5GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 5 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cScamming"
+    set slot 3 of {_gui} to paper named "&cManipulating New Players"
+    set slot 4 of {_gui} to paper named "&cExtreme Boosting Abuse"
+    open {_gui} to {_p}
+
+function openT6GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 6 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cBug Exploits"
+    set slot 3 of {_gui} to paper named "&cMacros / AFK Farming"
+    set slot 4 of {_gui} to paper named "&cHacked Clients"
+    open {_gui} to {_p}
+
+function openT7GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 7 Punishments" with 1 row
+    set slot 2 of {_gui} to paper named "&cAlt Progression"
+    set slot 3 of {_gui} to paper named "&cAlt Economy Abuse"
+    set slot 4 of {_gui} to paper named "&cTeam Limit Evasion"
+    open {_gui} to {_p}
+
+function openT8GUI(p: player):
+    set {_gui} to chest inventory named "&cTier 8 Punishments" with 1 row
+    set slot 3 of {_gui} to paper named "&cBribing Staff"
+    set slot 4 of {_gui} to paper named "&cBlackmailing Staff"
+    set slot 5 of {_gui} to paper named "&cClaiming Immunity"
+    open {_gui} to {_p}
+
+# -------------------------
+# Offense Setup
+# -------------------------
+
+on first join:
+    set {offense::caps::%player%} to 0
+    set {offense::spam::%player%} to 0
+    set {offense::lang::%player%} to 0
+    set {offense::tox1::%player%} to 0
+    set {offense::ignore::%player%} to 0
+
+    set {offense::harass::%player%} to 0
+    set {offense::disrespect::%player%} to 0
+    set {offense::tox2::%player%} to 0
+
+    set {offense::slur::%player%} to 0
+    set {offense::hate::%player%} to 0
+    set {offense::nsfw::%player%} to 0
+
+    set {offense::advert::%player%} to 0
+    set {offense::hitrun::%player%} to 0
+
+    set {offense::scam::%player%} to 0
+    set {offense::boost::%player%} to 0
+
+    set {offense::bug::%player%} to 0
+    set {offense::macro::%player%} to 0
+    set {offense::hacks::%player%} to 0
+
+    set {offense::altprog::%player%} to 0
+    set {offense::altecon::%player%} to 0
+    set {offense::evasion::%player%} to 0
+
+    set {offense::corrupt::%player%} to 0
+
+# -------------------------
+# Reset Command
+# -------------------------
+
+command /blitztest:
+    trigger:
+        set {_offenses::*} to "caps","spam","lang","tox1","ignore","harass","disrespect","tox2","slur","hate","nsfw","advert","hitrun","scam","boost","bug","macro","hacks","altprog","altecon","evasion","corrupt"
+        loop {_offenses::*}:
+            set {offense::%loop-value%::%player%} to 0
+        send "&aAll offenses reset." to player
+
+# -------------------------
+# Punish Command
+# -------------------------
+
+command /punish <player>:
     permission: "blitzpunish.use"
     trigger:
-        set {_user} to sender
-        set {_toPunish} to arg-1
-        set {_gui} to chest inventory named "Punish GUI" with 1 row
-        set slot 0 of {_gui} to coal named "Tier 1"
-        set slot 1 of {_gui} to copper ingot named "Tier 2"
-        set slot 2 of {_gui} to iron ingot named "Tier 3"
-        set slot 3 of {_gui} to gold ingot named "Tier 4"
-        set slot 4 of {_gui} to emerald named "Tier 5"
-        set slot 5 of {_gui} to diamond named "Tier 6"
-        set slot 6 of {_gui} to netherite ingot named "Tier 7"
-        set slot 7 of {_gui} to nether star named "Tier 8"
-        open {_gui} to {_user}
-on inventory click:
-    if name of open inventory is "Punish GUI":
-        cancel event
-        if event-item is coal named "Tier 1":
-            send "T1 Punishments to be added" to event-player
+        if arg-1 is a player:
+            set {target.%player%} to arg-1
+            openPunishGUI(player)
         else:
-            send "To be added" to event-player
+            send "&cMust specify a player!" to player
 
+# -------------------------
+# Inventory Click Handling
+# -------------------------
+
+on inventory click:
+    set {_user} to event-player
+
+    if {target.%{_user}%} is not set:
+        cancel event
+        close inventory for {_user}
+        send "&cYou do not have a punishment target selected!"
+        stop
+
+    set {_target} to {target.%{_user}%}
+
+    # Main Punish GUI
+    if name of {_user}'s open inventory is "&cPunish GUI":
+        cancel event
+
+        if event-item is coal named "Tier 1":
+            if {_user} has permission "blitzpunish.T1":
+                openT1GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 1 punishments!" to {_user}
+            stop
+
+        if event-item is copper ingot named "Tier 2":
+            if {_user} has permission "blitzpunish.T2":
+                openT2GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 2 punishments!" to {_user}
+            stop
+
+        if event-item is iron ingot named "Tier 3":
+            if {_user} has permission "blitzpunish.T3":
+                openT3GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 3 punishments!" to {_user}
+            stop
+
+        if event-item is gold ingot named "Tier 4":
+            if {_user} has permission "blitzpunish.T4":
+                openT4GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 4 punishments!" to {_user}
+            stop
+
+        if event-item is emerald named "Tier 5":
+            if {_user} has permission "blitzpunish.T5":
+                openT5GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 5 punishments!" to {_user}
+            stop
+
+        if event-item is diamond named "Tier 6":
+            if {_user} has permission "blitzpunish.T6":
+                openT6GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 6 punishments!" to {_user}
+            stop
+
+        if event-item is netherite ingot named "Tier 7":
+            if {_user} has permission "blitzpunish.T7":
+                openT7GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 7 punishments!" to {_user}
+            stop
+
+        if event-item is nether star named "Tier 8":
+            if {_user} has permission "blitzpunish.T8":
+                openT8GUI({_user})
+            else:
+                send "&cYou do not have permission for Tier 8 punishments!" to {_user}
+            stop
+
+        stop
+
+    # Tier 1
+    if name of {_user}'s open inventory is "&cTier 1 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T1":
+            send "&cYou do not have permission for Tier 1 punishments!" to {_user}
+            stop
+
+        if event-item is redstone:
+            send "&cSelect a rule, not this button." to {_user}
+            stop
+
+        # Excessive Caps
+        if event-item is paper named "&cExcessive Caps":
+            add 1 to {offense::caps::%{_target}%}
+            if {offense::caps::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Excessive Caps"
+            else if {offense::caps::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Excessive Caps (2nd Offense)"
+            else if {offense::caps::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Excessive Caps (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 3d Excessive Caps (4+ Offenses)"
+            stop
+
+        # Spamming
+        if event-item is paper named "&cSpamming":
+            add 1 to {offense::spam::%{_target}%}
+            if {offense::spam::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Spam"
+            else if {offense::spam::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Spam (2nd Offense)"
+            else if {offense::spam::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Spam (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 3d Spam (4+ Offenses)"
+            stop
+
+        # Non-English
+        if event-item is paper named "&cNon-English in Public Chat":
+            add 1 to {offense::lang::%{_target}%}
+            if {offense::lang::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Non-English"
+            else if {offense::lang::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Non-English (2nd Offense)"
+            else if {offense::lang::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Non-English (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 3d Non-English (4+ Offenses)"
+            stop
+
+        # Mild Toxicity
+        if event-item is paper named "&cMild Toxicity":
+            add 1 to {offense::tox1::%{_target}%}
+            if {offense::tox1::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Mild Toxicity"
+            else if {offense::tox1::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Mild Toxicity (2nd Offense)"
+            else if {offense::tox1::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Mild Toxicity (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 3d Mild Toxicity (4+ Offenses)"
+            stop
+
+        # Ignoring Staff
+        if event-item is paper named "&cIgnoring Staff":
+            add 1 to {offense::ignore::%{_target}%}
+            if {offense::ignore::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Ignoring Staff"
+            else if {offense::ignore::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Ignoring Staff (2nd Offense)"
+            else if {offense::ignore::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Ignoring Staff (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 3d Ignoring Staff (4+ Offenses)"
+            stop
+
+    # Tier 2 – Harassment & Disrespect
+    if name of {_user}'s open inventory is "&cTier 2 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T2":
+            send "&cYou do not have permission for Tier 2 punishments!" to {_user}
+            stop
+
+        # Harassment
+        if event-item is paper named "&cHarassment":
+            add 1 to {offense::harass::%{_target}%}
+            if {offense::harass::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Harassment"
+            else if {offense::harass::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Harassment (2nd Offense)"
+            else if {offense::harass::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Harassment (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 5d Harassment (4+ Offenses)"
+            stop
+
+        # Disrespect
+        if event-item is paper named "&cDisrespect":
+            add 1 to {offense::disrespect::%{_target}%}
+            if {offense::disrespect::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Disrespect"
+            else if {offense::disrespect::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Disrespect (2nd Offense)"
+            else if {offense::disrespect::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Disrespect (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 5d Disrespect (4+ Offenses)"
+            stop
+
+        # Repeated Toxicity
+        if event-item is paper named "&cRepeated Toxicity":
+            add 1 to {offense::tox2::%{_target}%}
+            if {offense::tox2::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Repeated Toxicity"
+            else if {offense::tox2::%{_target}%} is 2:
+                make {_user} execute command "/mute %{_target}% 2h Repeated Toxicity (2nd Offense)"
+            else if {offense::tox2::%{_target}%} is 3:
+                make {_user} execute command "/mute %{_target}% 1d Repeated Toxicity (3rd Offense)"
+            else:
+                make {_user} execute command "/mute %{_target}% 5d Repeated Toxicity (4+ Offenses)"
+            stop
+
+    # Tier 3 – Hate Speech & Severe Content
+    if name of {_user}'s open inventory is "&cTier 3 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T3":
+            send "&cYou do not have permission for Tier 3 punishments!" to {_user}
+            stop
+
+        # Slurs
+        if event-item is paper named "&cSlurs":
+            add 1 to {offense::slur::%{_target}%}
+            if {offense::slur::%{_target}%} is 1:
+                make {_user} execute command "/mute %{_target}% 1d Slurs (1st Offense)"
+            else if {offense::slur::%{_target}%} is 2:
+                make {_user} execute command "/mute -p %{_target}% Slurs (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Slurs (3+ Offenses)"
+            stop
+
+        # Hate Symbols
+        if event-item is paper named "&cHate Symbols":
+            add 1 to {offense::hate::%{_target}%}
+            if {offense::hate::%{_target}%} is 1:
+                make {_user} execute command "/mute %{_target}% 1d Hate Symbols (1st Offense)"
+            else if {offense::hate::%{_target}%} is 2:
+                make {_user} execute command "/mute -p %{_target}% Hate Symbols (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Hate Symbols (3+ Offenses)"
+            stop
+
+        # Sexual/Extremist Content
+        if event-item is paper named "&cSexual/Extremist Content":
+            add 1 to {offense::nsfw::%{_target}%}
+            if {offense::nsfw::%{_target}%} is 1:
+                make {_user} execute command "/mute %{_target}% 1d Sexual/Extremist Content (1st Offense)"
+            else if {offense::nsfw::%{_target}%} is 2:
+                make {_user} execute command "/mute -p %{_target}% Sexual/Extremist Content (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Sexual/Extremist Content (3+ Offenses)"
+            stop
+
+    # Tier 4 – Advertising / Hit-and-run
+    if name of {_user}'s open inventory is "&cTier 4 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T4":
+            send "&cYou do not have permission for Tier 4 punishments!" to {_user}
+            stop
+
+        # Advertising
+        if event-item is paper named "&cAdvertising":
+            add 1 to {offense::advert::%{_target}%}
+            if {offense::advert::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 1y Advertising (1st Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Advertising (2+ Offenses)"
+            stop
+
+        # Slur + Leave
+        if event-item is paper named "&cSlur + Leave":
+            add 1 to {offense::hitrun::%{_target}%}
+            if {offense::hitrun::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 1y Slur + Leave (1st Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Slur + Leave (2+ Offenses)"
+            stop
+
+        # Join → Break Rule → Leave
+        if event-item is paper named "&cJoin → Break Rule → Leave":
+            add 1 to {offense::hitrun::%{_target}%}
+            if {offense::hitrun::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 1y Hit-and-run Rulebreaking (1st Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Hit-and-run Rulebreaking (2+ Offenses)"
+            stop
+
+    # Tier 5 – Scamming & Economy Abuse
+    if name of {_user}'s open inventory is "&cTier 5 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T5":
+            send "&cYou do not have permission for Tier 5 punishments!" to {_user}
+            stop
+
+        # Scamming
+        if event-item is paper named "&cScamming":
+            add 1 to {offense::scam::%{_target}%}
+            if {offense::scam::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 3d Scamming (1st Offense)"
+            else if {offense::scam::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Scamming (2nd Offense)"
+            else:
+                make {_user} execute command "/seasonban %{_target}% Scamming (3+ Offenses)"
+            stop
+
+        # Manipulating New Players
+        if event-item is paper named "&cManipulating New Players":
+            add 1 to {offense::boost::%{_target}%}
+            if {offense::boost::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 3d Manipulating New Players (1st Offense)"
+            else if {offense::boost::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Manipulating New Players (2nd Offense)"
+            else:
+                make {_user} execute command "/seasonban %{_target}% Manipulating New Players (3+ Offenses)"
+            stop
+
+        # Extreme Boosting Abuse
+        if event-item is paper named "&cExtreme Boosting Abuse":
+            add 1 to {offense::boost::%{_target}%}
+            if {offense::boost::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 3d Extreme Boosting (1st Offense)"
+            else if {offense::boost::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Extreme Boosting (2nd Offense)"
+            else:
+                make {_user} execute command "/seasonban %{_target}% Extreme Boosting (3+ Offenses)"
+            stop
+
+    # Tier 6 – Exploits, Cheating & AFK Abuse
+    if name of {_user}'s open inventory is "&cTier 6 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T6":
+            send "&cYou do not have permission for Tier 6 punishments!" to {_user}
+            stop
+
+        # Bug Exploits
+        if event-item is paper named "&cBug Exploits":
+            add 1 to {offense::bug::%{_target}%}
+            if {offense::bug::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 7d Bug Exploits (1st Offense)"
+            else if {offense::bug::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 90d Bug Exploits (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Bug Exploits (Repeated Across Seasons)"
+            stop
+
+        # Macros / AFK Farming
+        if event-item is paper named "&cMacros / AFK Farming":
+            add 1 to {offense::macro::%{_target}%}
+            if {offense::macro::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 7d Macros/AFK Farming (1st Offense)"
+            else if {offense::macro::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 90d Macros/AFK Farming (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Macros/AFK Farming (Repeated Across Seasons)"
+            stop
+
+        # Hacked Clients
+        if event-item is paper named "&cHacked Clients":
+            add 1 to {offense::hacks::%{_target}%}
+            if {offense::hacks::%{_target}%} is 1:
+                make {_user} execute command "/tempban %{_target}% 7d Hacked Clients (1st Offense)"
+            else if {offense::hacks::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 90d Hacked Clients (2nd Offense)"
+            else:
+                make {_user} execute command "/ban -p %{_target}% Hacked Clients (Repeated Across Seasons)"
+            stop
+
+    # Tier 7 – Alt Abuse & Team Limit Evasion
+    if name of {_user}'s open inventory is "&cTier 7 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T7":
+            send "&cYou do not have permission for Tier 7 punishments!" to {_user}
+            stop
+
+        # Alt Progression
+        if event-item is paper named "&cAlt Progression":
+            add 1 to {offense::altprog::%{_target}%}
+            if {offense::altprog::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Alt Progression (1st Offense)"
+            else if {offense::altprog::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Alt Progression (2nd Offense)"
+            else if {offense::altprog::%{_target}%} is 3:
+                make {_user} execute command "/seasonban %{_target}% Alt Progression (3rd Offense)"
+            else:
+                make {_user} execute command "/ipban %{_target}% Severe Alt Progression"
+            stop
+
+        # Alt Economy Abuse
+        if event-item is paper named "&cAlt Economy Abuse":
+            add 1 to {offense::altecon::%{_target}%}
+            if {offense::altecon::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Alt Economy Abuse (1st Offense)"
+            else if {offense::altecon::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Alt Economy Abuse (2nd Offense)"
+            else if {offense::altecon::%{_target}%} is 3:
+                make {_user} execute command "/seasonban %{_target}% Alt Economy Abuse (3rd Offense)"
+            else:
+                make {_user} execute command "/ipban %{_target}% Severe Alt Economy Abuse"
+            stop
+
+        # Team Limit Evasion
+        if event-item is paper named "&cTeam Limit Evasion":
+            add 1 to {offense::evasion::%{_target}%}
+            if {offense::evasion::%{_target}%} is 1:
+                make {_user} execute command "/warn %{_target}% Team Limit Evasion (1st Offense)"
+            else if {offense::evasion::%{_target}%} is 2:
+                make {_user} execute command "/tempban %{_target}% 7d Team Limit Evasion (2nd Offense)"
+            else if {offense::evasion::%{_target}%} is 3:
+                make {_user} execute command "/seasonban %{_target}% Team Limit Evasion (3rd Offense)"
+            else:
+                make {_user} execute command "/ipban %{_target}% Severe Team Limit Evasion"
+            stop
+
+    # Tier 8 – Staff Manipulation & Corruption
+    if name of {_user}'s open inventory is "&cTier 8 Punishments":
+        cancel event
+
+        if {_user} does not have permission "blitzpunish.T8":
+            send "&cYou do not have permission for Tier 8 punishments!" to {_user}
+            stop
+
+        # Bribing Staff
+        if event-item is paper named "&cBribing Staff":
+            add 1 to {offense::corrupt::%{_target}%}
+            make {_user} execute command "/ban -p %{_target}% Bribing Staff"
+            stop
+
+        # Blackmailing Staff
+        if event-item is paper named "&cBlackmailing Staff":
+            add 1 to {offense::corrupt::%{_target}%}
+            make {_user} execute command "/ban -p %{_target}% Blackmailing Staff"
+            stop
+
+        # Claiming Immunity
+        if event-item is paper named "&cClaiming Immunity":
+            add 1 to {offense::corrupt::%{_target}%}
+            make {_user} execute command "/ban -p %{_target}% Staff Manipulation / Claiming Immunity"
+            stop
