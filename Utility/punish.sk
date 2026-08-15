@@ -353,7 +353,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T2":
             send "&cYou do not have permission for Tier 2 punishments!" to {_user}
             stop
-
+        grantTemp(2,{_user})
         # Harassment
         if event-item is paper named "&cHarassment":
             add 1 to {offense::harass::%{_target}%}
@@ -403,7 +403,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T3":
             send "&cYou do not have permission for Tier 3 punishments!" to {_user}
             stop
-
+        grantTemp(3,{_user})
         # Slurs
         if event-item is paper named "&cSlurs":
             add 1 to {offense::slur::%{_target}%}
@@ -447,7 +447,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T4":
             send "&cYou do not have permission for Tier 4 punishments!" to {_user}
             stop
-
+        grantTemp(4,{_user})
         # Advertising
         if event-item is paper named "&cAdvertising":
             add 1 to {offense::advert::%{_target}%}
@@ -485,7 +485,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T5":
             send "&cYou do not have permission for Tier 5 punishments!" to {_user}
             stop
-
+        grantTemp(5,{_user})
         # Scamming
         if event-item is paper named "&cScamming":
             add 1 to {offense::scam::%{_target}%}
@@ -529,7 +529,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T6":
             send "&cYou do not have permission for Tier 6 punishments!" to {_user}
             stop
-
+        grantTemp(6,{_user})
         # Bug Exploits
         if event-item is paper named "&cBug Exploits":
             add 1 to {offense::bug::%{_target}%}
@@ -573,7 +573,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T7":
             send "&cYou do not have permission for Tier 7 punishments!" to {_user}
             stop
-
+        grantTemp(7,{_user})
         # Alt Progression
         if event-item is paper named "&cAlt Progression":
             add 1 to {offense::altprog::%{_target}%}
@@ -623,7 +623,7 @@ on inventory click:
         if {_user} does not have permission "blitzpunish.T8":
             send "&cYou do not have permission for Tier 8 punishments!" to {_user}
             stop
-
+        grantTemp(8,{_user})
         # Bribing Staff
         if event-item is paper named "&cBribing Staff":
             add 1 to {offense::corrupt::%{_target}%}
