@@ -644,3 +644,45 @@ on inventory click:
             make {_user} execute command "/ban %{_target}% Staff Manipulation / Claiming Immunity"
             removeTemp({_user})
             stop
+
+# ---------------------------
+# Checking if Inventory Closes
+# ---------------------------
+
+on inventory close:
+    set {_user} to event-player
+    if name of event-inventory is "&cPunish GUI":
+        removeTemp({_user})
+        stop
+
+# ---------------------------
+# Closes inventory on click
+# ---------------------------
+on inventory click:
+    if name of event-inventory is "&cPunish GUI":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 1 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 2 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 3 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 4 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 5 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 6 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 7 Punishments":
+        close inventory of player
+        stop
+    if name of event-inventory is "&cTier 8 Punishments":
+        close inventory of player
+        stop
