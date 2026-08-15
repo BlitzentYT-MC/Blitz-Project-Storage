@@ -8,6 +8,7 @@
 
 function grantTemp(tier: num,p: player):
     if {_p} does not have permission "blitzchat.owner":
+        execute console command "lp user %{_p}% permission set litebans.override"
         if {_tier} is 1:
             execute console command "lp user %{_p}% permission set litebans.tempmute"
             execute console command "lp user %{_p}% permission set litebans.warn"
@@ -659,9 +660,6 @@ on inventory close:
 # Closes inventory on click
 # ---------------------------
 on inventory click:
-    if name of event-inventory is "&cPunish GUI":
-        close inventory of player
-        stop
     if name of event-inventory is "&cTier 1 Punishments":
         close inventory of player
         stop
