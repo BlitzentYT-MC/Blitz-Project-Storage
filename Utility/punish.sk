@@ -28,13 +28,26 @@ function grantTemp(tier: num,p: player):
             execute console command "lp user %{_p}% permission set litebans.tempban"
             execute console command "lp user %{_p}% permission set litebans.ban"
         if {_tier} is 7:
-            execute console command "lp user %{_p}% permission litebans.warn"
-            execute console command "lp user %{_p}% permission litebans.tempban"
-            execute console command "lp user %{_p}% permission litebans.ban"
-            execute console command "lp user %{_p}% permission litebans.ipban"
+            execute console command "lp user %{_p}% permission set litebans.warn"
+            execute console command "lp user %{_p}% permission set litebans.tempban"
+            execute console command "lp user %{_p}% permission set litebans.ban"
+            execute console command "lp user %{_p}% permission set litebans.ipban"
         if {_tier} is 8:
-            execute console command "lp user %{_p}% permission litebans.ban"
-            execute console command "lp user %{_p}% permission litebans.ipban"
+            execute console command "lp user %{_p}% permission set litebans.ban"
+            execute console command "lp user %{_p}% permission set litebans.ipban"
+
+# -------------------------
+# Remove Temp Permissions
+# -------------------------
+
+function removeTemp(p:player):
+    if {_p} does not have permission "blitzpunish.owner":
+        execute console command "lp user %{_p}% permission unset litebans.tempmute"
+        execute console command "lp user %{_p}% permission unset litebans.tempban"
+        execute console command "lp user %{_p}% permission unset litebans.ban"
+        execute console command "lp user %{_p}% permission unset litebans.ipban"
+        execute console command "lp user %{_p}% permission unset litebans.warn"
+        close inventory of {_p}
 # -------------------------
 # Tier Selector GUI
 # -------------------------
@@ -262,7 +275,7 @@ on inventory click:
         if event-item is redstone:
             send "&cSelect a rule, not this button." to {_user}
             stop
-
+        grantTemp(1,{_user})
         # Excessive Caps
         if event-item is paper named "&cExcessive Caps":
             add 1 to {offense::caps::%{_target}%}
@@ -274,6 +287,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Excessive Caps (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 3d Excessive Caps (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Spamming
@@ -287,6 +301,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Spam (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 3d Spam (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Non-English
@@ -300,6 +315,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Non-English (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 3d Non-English (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Mild Toxicity
@@ -313,6 +329,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Mild Toxicity (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 3d Mild Toxicity (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Ignoring Staff
@@ -326,6 +343,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Ignoring Staff (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 3d Ignoring Staff (4+ Offenses)"
+            removeTemp({_user})
             stop
 
     # Tier 2 – Harassment & Disrespect
@@ -347,6 +365,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Harassment (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 5d Harassment (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Disrespect
@@ -360,6 +379,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Disrespect (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 5d Disrespect (4+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Repeated Toxicity
@@ -373,6 +393,7 @@ on inventory click:
                 make {_user} execute command "/tempmute %{_target}% 1d Repeated Toxicity (3rd Offense)"
             else:
                 make {_user} execute command "/tempmute %{_target}% 5d Repeated Toxicity (4+ Offenses)"
+            removeTemp({_user})
             stop
 
     # Tier 3 – Hate Speech & Severe Content
@@ -392,6 +413,7 @@ on inventory click:
                 make {_user} execute command "/mute %{_target}% Slurs (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Slurs (3+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Hate Symbols
@@ -403,6 +425,7 @@ on inventory click:
                 make {_user} execute command "/mute %{_target}% Hate Symbols (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Hate Symbols (3+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Sexual/Extremist Content
@@ -414,6 +437,7 @@ on inventory click:
                 make {_user} execute command "/mute %{_target}% Sexual/Extremist Content (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Sexual/Extremist Content (3+ Offenses)"
+            removeTemp({_user})
             stop
 
     # Tier 4 – Advertising / Hit-and-run
@@ -431,6 +455,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 1y Advertising (1st Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Advertising (2+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Slur + Leave
@@ -440,6 +465,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 1y Slur + Leave (1st Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Slur + Leave (2+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Join → Break Rule → Leave
@@ -449,6 +475,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 1y Hit-and-run Rulebreaking (1st Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Hit-and-run Rulebreaking (2+ Offenses)"
+            removeTemp({_user})
             stop
 
     # Tier 5 – Scamming & Economy Abuse
@@ -468,6 +495,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 7d Scamming (2nd Offense)"
             else:
                 make {_user} execute command "/seasonban %{_target}% Scamming (3+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Manipulating New Players
@@ -479,6 +507,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 7d Manipulating New Players (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Manipulating New Players (3+ Offenses)"
+            removeTemp({_user})
             stop
 
         # Extreme Boosting Abuse
@@ -490,6 +519,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 7d Extreme Boosting (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Extreme Boosting (3+ Offenses)"
+            removeTemp({_user})
             stop
 
     # Tier 6 – Exploits, Cheating & AFK Abuse
@@ -509,6 +539,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 90d Bug Exploits (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Bug Exploits (Repeated Across Seasons)"
+            removeTemp({_user})
             stop
 
         # Macros / AFK Farming
@@ -520,6 +551,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 90d Macros/AFK Farming (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Macros/AFK Farming (Repeated Across Seasons)"
+            removeTemp({_user})
             stop
 
         # Hacked Clients
@@ -531,6 +563,7 @@ on inventory click:
                 make {_user} execute command "/tempban %{_target}% 90d Hacked Clients (2nd Offense)"
             else:
                 make {_user} execute command "/ban %{_target}% Hacked Clients (Repeated Across Seasons)"
+            removeTemp({_user})
             stop
 
     # Tier 7 – Alt Abuse & Team Limit Evasion
@@ -552,6 +585,7 @@ on inventory click:
                 make {_user} execute command "/ban %{_target}% Alt Progression (3rd Offense)"
             else:
                 make {_user} execute command "/ipban %{_target}% Severe Alt Progression"
+            removeTemp({_user})
             stop
 
         # Alt Economy Abuse
@@ -565,6 +599,7 @@ on inventory click:
                 make {_user} execute command "/ban %{_target}% Alt Economy Abuse (3rd Offense)"
             else:
                 make {_user} execute command "/ipban %{_target}% Severe Alt Economy Abuse"
+            removeTemp({_user})
             stop
 
         # Team Limit Evasion
@@ -578,6 +613,7 @@ on inventory click:
                 make {_user} execute command "/ban %{_target}% Team Limit Evasion (3rd Offense)"
             else:
                 make {_user} execute command "/ipban %{_target}% Severe Team Limit Evasion"
+            removeTemp({_user})
             stop
 
     # Tier 8 – Staff Manipulation & Corruption
@@ -592,16 +628,19 @@ on inventory click:
         if event-item is paper named "&cBribing Staff":
             add 1 to {offense::corrupt::%{_target}%}
             make {_user} execute command "/ban %{_target}% Bribing Staff"
+            removeTemp({_user})
             stop
 
         # Blackmailing Staff
         if event-item is paper named "&cBlackmailing Staff":
             add 1 to {offense::corrupt::%{_target}%}
             make {_user} execute command "/ban %{_target}% Blackmailing Staff"
+            removeTemp({_user})
             stop
 
         # Claiming Immunity
         if event-item is paper named "&cClaiming Immunity":
             add 1 to {offense::corrupt::%{_target}%}
             make {_user} execute command "/ban %{_target}% Staff Manipulation / Claiming Immunity"
+            removeTemp({_user})
             stop
