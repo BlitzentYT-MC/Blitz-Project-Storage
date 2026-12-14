@@ -1,0 +1,4 @@
+on chat:
+    cancel event
+    set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
+    open {_g1} to player
