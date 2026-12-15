@@ -1,4 +1,40 @@
+on load:
+    set {stat_slots} to (10, 12, 14, 16)
+    set {stat-items::*} to nothing
+    add diamond sword to {stat-items::*}
+    add diamond chestplate to {stat-items::*}
+    add diamond boots to {stat-items::*}
+    add eye of ender to {stat-items::*}
+function check_slot(num: number):
+    set {_slot} to slot {_num} of open inventory
+    set {_x} to -1
+    loop {stat_slots}:
+        add 1 to {_x}
+        if {_num} is loop-value:
+            set {_item} to {stat-items::%{_x}%}
+            return {_item}
 on chat:
-    cancel event
-    set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
-    open {_g1} to player
+    if message is "t":
+        cancel event
+        set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
+        loop 27 times:
+            set {_slot} to slot (loop-number - 1) of {_g1}
+            if {_slot} is air:
+                set slot (loop-number - 1) of {_g1} to pink stained glass pane
+        open {_g1} to player
+on inventory click:
+    if name of open inventory is "&f&l%Player%'s &6&lStats":
+        cancel event
+on inventory close:
+    if name of open inventory is "&f&l%Player%'s &6&lStats":
+        loop 27 times:
+            set {_slot} to slot (loop-number - 1) of open inventory
+            if {_slot} is air:
+                set {_err_slot} to (loop-number - 1)
+                set {_item} to check_slot({_err_slot})
+on damage of player:
+    if victim is "BlitzentYT":
+        set {_p} to attacker
+        cancel event
+        set {_dmg} to damage
+        damage {_p} by {_dmg}
