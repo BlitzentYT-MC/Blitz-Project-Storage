@@ -1,5 +1,9 @@
 on load:
-    set {stat_slots} to (10, 12, 14, 16)
+    set {stat_slots::*} to nothing
+    add 10 to {stat_slots::*}
+    add 12 to {stat_slots::*}
+    add 14 to {stat_slots::*}
+    add 16 to {stat_slots::*}
     set {stat-items::*} to nothing
     add diamond sword named "&c&lStrength" to {stat-items::*}
     add diamond chestplate named "&e&lEndurance" to {stat-items::*}
@@ -13,10 +17,16 @@ function check_slot(num: number):
         if {_num} is loop-value:
             set {_item} to {stat-items::%{_x}%}
             return {_item}
+function set_slots():
+    set {_x} to -1
+    loop {stat_slots::*}:
+        add 1 to {_x}
+        set slot loop-value of open inventory to {slot-items::%{_x}%}
 on chat:
     if message is "t":
         cancel event
         set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
+        set_slots()
         loop 27 times:
             set {_slot} to slot (loop-number - 1) of {_g1}
             if {_slot} is air:
