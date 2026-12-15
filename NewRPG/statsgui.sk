@@ -1,10 +1,10 @@
 on load:
     set {stat_slots} to (10, 12, 14, 16)
     set {stat-items::*} to nothing
-    add diamond sword to {stat-items::*}
-    add diamond chestplate to {stat-items::*}
-    add diamond boots to {stat-items::*}
-    add eye of ender to {stat-items::*}
+    add diamond sword named "&c&lStrength" to {stat-items::*}
+    add diamond chestplate named "&e&lEndurance" to {stat-items::*}
+    add diamond boots named "&a&lAgility" to {stat-items::*}
+    add eye of ender named "&5&lIntelligence" to {stat-items::*}
 function check_slot(num: number):
     set {_slot} to slot {_num} of open inventory
     set {_x} to -1
@@ -32,9 +32,10 @@ on inventory close:
             if {_slot} is air:
                 set {_err_slot} to (loop-number - 1)
                 set {_item} to check_slot({_err_slot})
-on damage of player:
-    if victim is "BlitzentYT":
-        set {_p} to attacker
-        cancel event
-        set {_dmg} to damage
-        damage {_p} by {_dmg}
+                remove 1 {_item} from player's inventory
+#on damage of player:
+    #if victim is "BlitzentYT":
+        #set {_p} to attacker
+        #cancel event
+        #set {_dmg} to damage
+        #damage {_p} by {_dmg}
