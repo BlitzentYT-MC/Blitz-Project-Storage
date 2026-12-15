@@ -4,29 +4,47 @@ on load:
     add 12 to {stat_slots::*}
     add 14 to {stat_slots::*}
     add 16 to {stat_slots::*}
+    set {stat-types::*} to nothing
+    add "strength" to {stat-types::*}
+    add "endurance" to {stat-types::*}
+    add "agility" to {stat-types::*}
+    add "intelligence" to {stat-types::*}
     set {stat-items::*} to nothing
     add diamond sword named "&c&lStrength" to {stat-items::*}
     add diamond chestplate named "&e&lEndurance" to {stat-items::*}
     add diamond boots named "&a&lAgility" to {stat-items::*}
-    add eye of ender named "&5&lIntelligence" to {stat-items::*}
-function check_slot(num: number):
-    set {_slot} to slot {_num} of open inventory
+    add ender eye named "&5&lIntelligence" to {stat-items::*}
+function check_slot(num: number) :: item:
     set {_x} to -1
-    loop {stat_slots}:
+    loop {stat_slots::*}:
         add 1 to {_x}
         if {_num} is loop-value:
             set {_item} to {stat-items::%{_x}%}
             return {_item}
-function set_slots():
-    set {_x} to -1
-    loop {stat_slots::*}:
-        add 1 to {_x}
-        set slot loop-value of open inventory to {slot-items::%{_x}%}
+function check_stat(stat: text, p: player) :: num:
+    if {stats::%{_p}%::*} is set:
+        set {_str} to {stats::%{_p}%::strength}
+        set {_end} to {stats::%{_p}%::endurance}
+        set {_agi} to {stats::%{_p}%::agility}
+        set {_int} to {stats::%{_p}%::intelligence}
+        if lowercase {_stat} is "strength":
+            set {_count} to {_str}
+        else if lowercase {_stat} is "endurance":
+            set {_count} to {_end}
+        else if lowercase {_stat} is "agility":
+            set {_count} to {_agi}
+        else if lowercase {_stat} is "intelligence":
+            set {_count} to {_int}
+        return {_count}
 on chat:
     if message is "t":
         cancel event
         set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
-        set_slots()
+        set {_x} to -1
+        loop {stat_slots::*}:
+            add 1 to {_x}
+            set {_count} to check_stat({stat-types::%{_x}%}, player)
+            set slot loop-value of open inventory to {_count} of {slot-items::%{_x}%}
         loop 27 times:
             set {_slot} to slot (loop-number - 1) of {_g1}
             if {_slot} is air:
@@ -40,9 +58,9 @@ on inventory close:
         loop 27 times:
             set {_slot} to slot (loop-number - 1) of open inventory
             if {_slot} is air:
-                set {_err_slot} to (loop-number - 1)
-                set {_item} to check_slot({_err_slot})
-                remove 1 {_item} from player's inventory
+                set {_num} to (loop-number - 1)
+                set {_item} to check_slot({_num})
+                remove 1 of {_item} from player's inventory
 #on damage of player:
     #if victim is "BlitzentYT":
         #set {_p} to attacker
