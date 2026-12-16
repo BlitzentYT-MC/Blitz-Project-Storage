@@ -32,6 +32,10 @@ function switch_hotbar(p: player):
             set slot {_i} of {_p} to {hotbar::%{_p}%::1::%{_i}%}
     if {hotbar::%{_p}%} is 2:
         set {has_abilities::%{_p}%} to true
+function skill(p: player, s: num):
+    if {_s} is 0: #(Fire Charge)
+        if {stat
+        
 command /abilities:
     aliases: /ab
     trigger:
@@ -86,6 +90,8 @@ command /abilities:
         set {has_abilities::%{_p}%} to true
 on right click:
     set {_p} to event-player
-    #if {has_abilities::%{_p}%} is true:
-        #if held item of {_p} is fire charge named "&6&lFireball&r&f [Right-click]":
-            
+    if {has_abilities::%{_p}%} is true:
+        loop {hotbar::%{_p}%::2::*}:
+            set {_i} to (loop-number - 1)
+            if held item of {_p} is loop-value:
+                skill({_p}, {_i})
