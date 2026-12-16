@@ -2,12 +2,21 @@ on first join:
     set {stats::%player%::strength} to 1
     set {stats::%player%::endurance} to 1
     set {stats::%player%::agility} to 1
-    set {stats::%player%::intelligence} to 1
+    set {stats::%player%::flame} to 1
+    set {stats::%player%::water} to 1
+    set {stats::%player%::air} to 1
+    set {stats::%player%::earth} to 1
+    update_stats(player)
 function update_stats(p: player):
     set {_str} to {stats::%{_p}%::strength}
     set {_end} to {stats::%{_p}%::endurance}
     set {_agi} to {stats::%{_p}%::agility}
-    set {_int} to {stats::%{_p}%::intelligence}
+    set {_flm} to {stats::%player%::flame}
+    set {_wtr} to {stats::%player%::water}
+    set {_air} to {stats::%player%::air}
+    set {_ert} to {stats::%player%::earth}
+    set {stats::%{_p}%::intelligence} to (sum({_flm}, {_wtr}, {_air}, {_ert}) / 4)
+    set {_int} to (sum({_flm}, {_wtr}, {_air}, {_ert}) / 4)
     # (Strength is below in "on damage" event)
     set the maximum health of {_p} to 10 + ({_end} * 0.25)
     set walk speed of {_p} to 0.2 + ({_agi} * 0.04)
@@ -26,3 +35,14 @@ on damage:
 every 10 seconds:
     loop all players:
         update_stats(loop-player)
+command /test <player>:
+    permission: blitz.test
+    trigger:
+        set {stats::%player%::strength} to 1
+        set {stats::%player%::endurance} to 1
+        set {stats::%player%::agility} to 1
+        set {stats::%player%::flame} to 1
+        set {stats::%player%::water} to 1
+        set {stats::%player%::air} to 1
+        set {stats::%player%::earth} to 1
+        update_stats(player)
