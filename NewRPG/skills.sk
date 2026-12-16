@@ -1,0 +1,91 @@
+on first join:
+    set {_p} to player
+    set {hotbar::%{_p}%::2::*} to nothing
+    add fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add blaze rod named "&6&lFlame Blast &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add prismarine shard named "&9&lAquatic Armor &r&f(Water T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add wind charge named "&#52FF89&lWind Dash &r&f(Air T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add breeze rod named "&#52FF89&lWind Arrow &r&f(Air T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add lead named "&#AD5B18&lStone Binding &r&f(Earth T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add netherite scrap named "&#AD5B18&lRock Crush &r&f(Earth T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    
+function switch_hotbar(p: player):
+    if {hotbar::%{_p}%} is not set:
+        set {hotbar::%{_p}%} to 1
+        set {hotbar::%{_p}%::2::*} to nothing
+        send "&aHotbar has been enabled. Please run the command once more." to {_p}
+    else if {hotbar::%{_p}%} is 1:
+        loop 9 times:
+            set {_i} to loop-number - 1
+            set {hotbar::%{_p}%::1::%{_i}%} to slot {_i} of {_p}
+        set {hotbar::%{_p}%} to 2
+        set {_i} to -1
+        loop {hotbar::%{_p}%::2::*}:
+            add 1 to {_i}
+            set slot {_i} of {_p} to {hotbar::%{_p}%::2::%{_i}%}
+    else if {hotbar::%{_p}%} is 2:
+        set {hotbar::%{_p}%} to 1
+        set {_i} to -1
+        loop {hotbar::%{_p}%::1::*}:
+            add 1 to {_i}
+            set slot {_i} of {_p} to {hotbar::%{_p}%::1::%{_i}%}
+    if {hotbar::%{_p}%} is 2:
+        set {has_abilities::%{_p}%} to true
+command /abilities:
+    aliases: /ab
+    trigger:
+        set {_p} to sender
+        switch_hotbar({_p})
+        send "&aAbilities enabled!" to {_p}
+        set {has_abilities::%{_p}%} to true
+on right click:
+    set {_p} to event-player
+    #if {has_abilities::%{_p}%} is true:
+        #if held item of {_p} is fire charge named "&6&lFireball&r&f [Right-click]":
+            on first join:
+    set {_p} to player
+    set {hotbar::%{_p}%::2::*} to nothing
+    add fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add blaze rod named "&6&lFlame Blast &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add prismarine shard named "&9&lAquatic Armor &r&f(Water T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add wind charge named "&#52FF89&lWind Dash &r&f(Air T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add breeze rod named "&#52FF89&lWind Arrow &r&f(Air T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add lead named "&#AD5B18&lStone Binding &r&f(Earth T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add netherite scrap named "&#AD5B18&lRock Crush &r&f(Earth T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    
+function switch_hotbar(p: player):
+    if {hotbar::%{_p}%} is not set:
+        set {hotbar::%{_p}%} to 1
+        set {hotbar::%{_p}%::2::*} to nothing
+        send "&aHotbar has been enabled. Please run the command once more." to {_p}
+    else if {hotbar::%{_p}%} is 1:
+        loop 9 times:
+            set {_i} to loop-number - 1
+            set {hotbar::%{_p}%::1::%{_i}%} to slot {_i} of {_p}
+        set {hotbar::%{_p}%} to 2
+        set {_i} to -1
+        loop {hotbar::%{_p}%::2::*}:
+            add 1 to {_i}
+            set slot {_i} of {_p} to {hotbar::%{_p}%::2::%{_i}%}
+    else if {hotbar::%{_p}%} is 2:
+        set {hotbar::%{_p}%} to 1
+        set {_i} to -1
+        loop {hotbar::%{_p}%::1::*}:
+            add 1 to {_i}
+            set slot {_i} of {_p} to {hotbar::%{_p}%::1::%{_i}%}
+    if {hotbar::%{_p}%} is 2:
+        set {has_abilities::%{_p}%} to true
+command /abilities:
+    aliases: /ab
+    trigger:
+        set {_p} to sender
+        switch_hotbar({_p})
+        send "&aAbilities enabled!" to {_p}
+        set {has_abilities::%{_p}%} to true
+on right click:
+    set {_p} to event-player
+    #if {has_abilities::%{_p}%} is true:
+        #if held item of {_p} is fire charge named "&6&lFireball&r&f [Right-click]":
+            
