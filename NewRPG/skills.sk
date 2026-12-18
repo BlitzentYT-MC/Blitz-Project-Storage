@@ -8,7 +8,50 @@ function set_abilities(p: player):
     add breeze rod named "<#52FF89>&lWind Arrow &r&f(Air T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add lead named "<#AD5B18>&lStone Binding &r&f(Earth T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add netherite scrap named "<#AD5B18>&lRock Crush &r&f(Earth T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
-            
+function use_cooldown(p: player, ability: text, length: timespan) :: boolean:
+    set {_key} to "%uuid of {_p}%::%{_ability}%"
+    if {cooldown::%{_key}%} is set:
+        if {cooldown::%{_key}%} is greater than now:
+            set {_left} to difference between now and {cooldown::%{_key}%}
+            send "&c%{_ability}% is on cooldown: &e%{_left}%" to {_p}
+            return false
+    set {cooldown::%{_key}%} to now
+    add {_length} to {cooldown::%{_key}%}
+    return true
+function skill(p: player, held: item):
+    if {_held} is fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]":
+        if {stats::%{_p}%::flame} is greater than or equal to 5:
+            if use_cooldown({_p}, "Fireball", 5 seconds) is false:
+                stop
+            set {_shape} to a sphere of radius 0.6
+            set particle of {_shape} to 1 flame particle with offset vector(0, 0, 0) with extra 0
+            set {_loc} to eye location of {_p}
+            set {_prev} to {_loc}
+            set {_hit} to false
+            set {_step} to 0
+            while {_step} is less than 80:
+                add 1 to {_step}
+                set {_prev} to {_loc}
+                set {_loc} to location 0.5 meters in front of {_loc}
+                if block at {_loc} is not air:
+                    set {_hit} to true
+                    stop loop
+                loop living entities in radius 1 around {_loc}:
+                    if loop-entity is not {_p}:
+                        set {_hit} to true
+                        stop loop
+                if {_hit} is true:
+                    stop loop
+                sync draw shape {_shape} at {_loc}
+                wait 2 ticks
+            if {_hit} is true:
+                loop living entities in radius 3 around {_prev}:
+                    if loop-entity is not {_p}:
+                        damage loop-entity by 3
+                play sound "entity.generic.explode" with volume 2 at {_prev}
+                draw 3 of explosion emitter at {_prev} with offset vector(1, 0.5, 1) with extra 0
+                draw 40 of flame at {_prev} with offset vector(1.5, 1.5, 1.5) with extra 0.05
+                draw 300 of flame at {_prev} with offset vector(0.3, 0.3, 0.3) with extra 0.2
 command /abilities:
     aliases: /ab
     trigger:
@@ -49,9 +92,12 @@ function switch_hotbar(p: player):
         set {has_abilities::%{_p}%} to false
 on right click:
     set {_p} to player
+    set {_item} to held item of {_p}
     if {has_abilities::%{_p}%} is true:
-        if held item of {_p} is not air:
+        if {_item} is not air:
             cancel event
+            update_stats({_p})
+            skill({_p}, {_item})
 on inventory click:
     loop {hotbar::%{_p}%::2::*}:
         if event-item is loop-value:

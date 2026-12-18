@@ -15,8 +15,8 @@ function update_stats(p: player):
     set {_wtr} to {stats::%{_p}%::water}
     set {_air} to {stats::%{_p}%::air}
     set {_ert} to {stats::%{_p}%::earth}
-    set {stats::%{_p}%::intelligence} to (sum({_flm}, {_wtr}, {_air}, {_ert}) / 4)
-    set {_int} to (sum({_flm}, {_wtr}, {_air}, {_ert}) / 4)
+    set {stats::%{_p}%::intelligence} to (sum({_flm}, {_wtr}, {_air}, {_ert}))
+    set {_int} to (sum({_flm}, {_wtr}, {_air}, {_ert}))
     # (Strength is below in "on damage" event)
     set the maximum health of {_p} to 10 + ({_end} * 0.25)
     set walk speed of {_p} to 0.2 + ({_agi} * 0.04)
@@ -29,24 +29,22 @@ on damage:
         add ({stats::%attacker%::strength} * 0.25) to damage
     if {_v} is a player:
         set {_p} to attacker
-        cancel event
         set {_dmg} to damage * {reflectdmg::%{_v}%}
         damage {_a} by {_dmg}
 every 10 seconds:
     loop all players:
         update_stats(loop-player)
-command /test <player>:
+command /test <p: player>:
     permission: op
     trigger:
-        set {stats::%player%::strength} to 1
-        set {stats::%player%::endurance} to 1
-        set {stats::%player%::agility} to 1
-        set {stats::%player%::flame} to 1
-        set {stats::%player%::water} to 1
-        set {stats::%player%::air} to 1
-        set {stats::%player%::earth} to 1
+        set {stats::%{_p}%::strength} to 1
+        set {stats::%{_p}%::endurance} to 1
+        set {stats::%{_p}%::agility} to 1
+        set {stats::%{_p}%::flame} to 1
+        set {stats::%{_p}%::water} to 1
+        set {stats::%{_p}%::air} to 1
+        set {stats::%{_p}%::earth} to 1
         update_stats(player)
-        set {_p} to player
         set {hotbar::%{_p}%::2::*} to nothing
         add fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
         add blaze rod named "&6&lFlame Blast &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}

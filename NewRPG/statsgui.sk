@@ -9,13 +9,22 @@ on load:
     add "endurance" to {stat-types::*}
     add "agility" to {stat-types::*}
     add "intelligence" to {stat-types::*}
+    add "fire" to {stat-types::*}
+    add "water" to {stat-types::*}
+    add "air" to {stat-types::*}
+    add "earth" to {stat-types::*}
     set {stat-items::*} to nothing
     add diamond sword named "&c&lStrength" to {stat-items::*}
     add diamond chestplate named "&e&lEndurance" to {stat-items::*}
     add diamond boots named "&a&lAgility" to {stat-items::*}
     add ender eye named "&5&lIntelligence" to {stat-items::*}
+    set {element-items::*} to nothing
+    add blaze powder named "&6&lFire" to {element-items::*}
+    add heart of the sea named "&9&lWater" to {element-items::*}
+    add wind charge named "<#52FF89>&lAir" to {element-items::*}
+    add brick named "<#AD5B18>&lEarth" to {element-items::*}
 function check_slot(num: number) :: item:
-    set {_x} to -1
+    set {_x} to 0
     loop {stat_slots::*}:
         add 1 to {_x}
         if {_num} is loop-value:
@@ -27,6 +36,10 @@ function check_stat(stat: text, p: player) :: num:
         set {_end} to {stats::%{_p}%::endurance}
         set {_agi} to {stats::%{_p}%::agility}
         set {_int} to {stats::%{_p}%::intelligence}
+        set {_flm} to {stats::%{_p}%::flame}
+        set {_wtr} to {stats::%{_p}%::water}
+        set {_air} to {stats::%{_p}%::air}
+        set {_ert} to {stats::%{_p}%::earth}
         if lowercase {_stat} is "strength":
             set {_count} to {_str}
         else if lowercase {_stat} is "endurance":
@@ -35,32 +48,73 @@ function check_stat(stat: text, p: player) :: num:
             set {_count} to {_agi}
         else if lowercase {_stat} is "intelligence":
             set {_count} to {_int}
-        return {_count}
-on chat:
-    if message is "t":
-        cancel event
-        set {_g1} to chest inventory with 3 rows named "&f&l%Player%'s &6&lStats"
-        set {_x} to -1
-        loop {stat_slots::*}:
-            add 1 to {_x}
-            set {_count} to check_stat({stat-types::%{_x}%}, player)
-            set slot loop-value of open inventory to {_count} of {slot-items::%{_x}%}
-        loop 27 times:
-            set {_slot} to slot (loop-number - 1) of {_g1}
-            if {_slot} is air:
-                set slot (loop-number - 1) of {_g1} to pink stained glass pane
-        open {_g1} to player
+        else if lowercase {_stat} is "fire":
+            set {_count} to {_flm}
+        else if lowercase {_stat} is "water":
+            set {_count} to {_wtr}
+        else if lowercase {_stat} is "air":
+            set {_count} to {_air}
+        else if lowercase {_stat} is "earth":
+            set {_count} to {_ert}
+        else:
+            set {_count} to 1
+    else:
+        set {_count} to 1
+    return {_count}
+
+function open_main(p: player):
+    set {_g} to chest inventory with 3 rows named "&f&l%{_p}%'s &6&lStats: &c[Main]"
+    set {_x} to 0
+    loop {stat_slots::*}:
+        add 1 to {_x}
+        set {_count} to check_stat({stat-types::%{_x}%}, {_p})
+        set slot loop-value of {_g} to {_count} of {stat-items::%{_x}%}
+    loop 27 times:
+        set {_slot} to slot (loop-number - 1) of {_g}
+        if {_slot} is air:
+            set slot (loop-number - 1) of {_g} to pink stained glass pane
+    open {_g} to {_p}
+
+function open_magic(p: player):
+    set {_g} to chest inventory with 3 rows named "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]"
+    set {_x} to 0
+    set {_y} to 4
+    loop {stat_slots::*}:
+        add 1 to {_x}
+        add 1 to {_y}
+        set {_count} to check_stat({stat-types::%{_y}%}, {_p})
+        set slot loop-value of {_g} to {_count} of {element-items::%{_x}%}
+    loop 27 times:
+        set {_slot} to slot (loop-number - 1) of {_g}
+        if {_slot} is air:
+            set slot (loop-number - 1) of {_g} to pink stained glass pane
+    open {_g} to {_p}
 on inventory click:
-    if name of open inventory is "&f&l%Player%'s &6&lStats":
+    set {_p} to player
+    if name of open inventory is "&f&l%{_p}%'s &6&lStats: &c[Main]" or "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]":
         cancel event
+        set {_item} to event-item
+        if {_item} is set:
+            if {_item} is ender eye:
+                if name of {_item} is "&5&lIntelligence":
+                    open_magic({_p})
+            else if {_item} is blaze powder:
+                if name of {_item} is "&6&lFire":
+                    add 1 to {stats::%{_p}%::flame}
+                    update_stats({_p})
+                    open_magic({_p})
 on inventory close:
-    if name of open inventory is "&f&l%Player%'s &6&lStats":
+    if name of open inventory is "&f&l%Player%'s &6&lStats: &c[Main]":
         loop 27 times:
             set {_slot} to slot (loop-number - 1) of open inventory
             if {_slot} is air:
                 set {_num} to (loop-number - 1)
                 set {_item} to check_slot({_num})
                 remove 1 of {_item} from player's inventory
+on chat:
+    if message is "t":
+        cancel event
+        open_main(player)
 #on damage of player:
     #if victim is "BlitzentYT":
         #set {_p} to attacker
