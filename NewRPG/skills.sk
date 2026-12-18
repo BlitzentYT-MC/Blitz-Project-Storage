@@ -18,40 +18,80 @@ function use_cooldown(p: player, ability: text, length: timespan) :: boolean:
     set {cooldown::%{_key}%} to now
     add {_length} to {cooldown::%{_key}%}
     return true
-function skill(p: player, held: item):
-    if {_held} is fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]":
-        if {stats::%{_p}%::flame} is greater than or equal to 5:
-            if use_cooldown({_p}, "Fireball", 5 seconds) is false:
-                stop
-            set {_shape} to a sphere of radius 0.6
-            set particle of {_shape} to 1 flame particle with offset vector(0, 0, 0) with extra 0
-            set {_loc} to eye location of {_p}
+function fireball(p: player):
+    if {stats::%{_p}%::flame} is greater than or equal to 5:
+        if use_cooldown({_p}, "Fireball", 5 seconds) is false:
+            stop
+        set {_shape} to a sphere of radius 0.6
+        set particle of {_shape} to 1 flame particle with offset vector(0, 0, 0) with extra 0
+        set {_loc} to eye location of {_p}
+        set {_prev} to {_loc}
+        set {_hit} to false
+        set {_step} to 0
+        while {_step} is less than 80:
+            add 1 to {_step}
             set {_prev} to {_loc}
-            set {_hit} to false
-            set {_step} to 0
-            while {_step} is less than 80:
-                add 1 to {_step}
-                set {_prev} to {_loc}
-                set {_loc} to location 0.5 meters in front of {_loc}
-                if block at {_loc} is not air:
+            set {_loc} to location 0.75 meters in front of {_loc}
+            if block at {_loc} is not air:
+                set {_hit} to true
+                stop loop
+            loop living entities in radius 1 around {_loc}:
+                if loop-entity is not {_p}:
                     set {_hit} to true
                     stop loop
-                loop living entities in radius 1 around {_loc}:
-                    if loop-entity is not {_p}:
-                        set {_hit} to true
-                        stop loop
-                if {_hit} is true:
-                    stop loop
-                sync draw shape {_shape} at {_loc}
-                wait 2 ticks
             if {_hit} is true:
-                loop living entities in radius 3 around {_prev}:
-                    if loop-entity is not {_p}:
-                        damage loop-entity by 3
-                play sound "entity.generic.explode" with volume 2 at {_prev}
-                draw 3 of explosion emitter at {_prev} with offset vector(1, 0.5, 1) with extra 0
-                draw 40 of flame at {_prev} with offset vector(1.5, 1.5, 1.5) with extra 0.05
-                draw 300 of flame at {_prev} with offset vector(0.3, 0.3, 0.3) with extra 0.2
+                stop loop
+            sync draw shape {_shape} at {_loc}
+            wait 1 ticks
+        if {_hit} is true:
+            loop living entities in radius 3 around {_prev}:
+                if loop-entity is not {_p}:
+                    damage loop-entity by 3
+            play sound "entity.generic.explode" with volume 2 at {_prev}
+            draw 3 of explosion emitter at {_prev} with offset vector(1, 0.5, 1) with extra 0
+            draw 40 of flame at {_prev} with offset vector(1.5, 1.5, 1.5) with extra 0.05
+            draw 300 of flame at {_prev} with offset vector(0.3, 0.3, 0.3) with extra 0.2
+function sea_lair(p: player):
+    if use_cooldown({_p}, "Sea Lair", 30 seconds) is false:
+        stop
+    set {_c} to location 1 meter above {_p}
+    set {_r} to 3
+    set {_shape} to a sphere of radius {_r}
+    set particle of {_shape} to 2 dolphin particle
+    set {_shape}'s particle density to 5
+    set {_tick} to 0
+    while {_tick} is less than 200:
+        add 1 to {_tick}
+        if mod({_tick}, 5) is 1:
+            sync draw shape {_shape} at {_c}
+        loop projectiles in radius ({_r} + 6) around {_c}:
+            set {_d} to distance between {_c} and location of loop-entity
+            set {_id} to "%uuid of loop-entity%"
+            set {_skip} to false
+            if {_ignore::%{_id}%} is set:
+                if {_tick} is less than {_ignore::%{_id}%}:
+                    set {_skip} to true
+            if {_skip} is false:
+                if {_last::%{_id}%} is set:
+                    if {_last::%{_id}%} is greater than {_r}:
+                        if {_d} is less than or equal to {_r}:
+                            set {_speed} to vector length of velocity of loop-entity
+                            if {_speed} is less than 1:
+                                set {_speed} to 1
+                            set {_out} to vector between {_c} and location of loop-entity
+                            set vector length of {_out} to {_speed}
+                            add vector(0, 0.05, 0) to {_out}
+                            set velocity of loop-entity to {_out}
+                            set {_ignore::%{_id}%} to {_tick} + 15
+                            play sound "block.glass.break" with volume 1 at location of loop-entity
+                            set {_d} to {_r} + 0.4
+            set {_last::%{_id}%} to {_d}
+        wait 1 tick
+function skill(p: player, held: item):
+    if {_held} is fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]":
+        fireball({_p})
+    else if {_held} is heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]":
+        sea_lair({_p})
 command /abilities:
     aliases: /ab
     trigger:
