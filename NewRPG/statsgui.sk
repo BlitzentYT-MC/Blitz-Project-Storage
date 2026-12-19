@@ -103,6 +103,11 @@ on inventory click:
                     add 1 to {stats::%{_p}%::flame}
                     update_stats({_p})
                     open_magic({_p})
+            else if {_item} is heart of the sea:
+                if name of {_item} is "&9&lWater":
+                    add 1 to {stats::%{_p}%::water}
+                    update_stats({_p})
+                    open_magic({_p})
 on inventory close:
     if name of open inventory is "&f&l%Player%'s &6&lStats: &c[Main]":
         loop 27 times:
