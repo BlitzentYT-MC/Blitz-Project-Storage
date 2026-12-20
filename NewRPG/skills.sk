@@ -4,10 +4,12 @@ function set_abilities(p: player):
     add blaze rod named "&6&lFlame Blast &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add prismarine shard named "&9&lAquatic Armor &r&f(Water T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
-    add wind charge named "<#52FF89>&lWind Dash &r&f(Air T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
-    add breeze rod named "<#52FF89>&lWind Arrow &r&f(Air T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
-    add lead named "<#AD5B18>&lStone Binding &r&f(Earth T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add breeze rod named "<#52FF89>&lWind Slash &r&f(Air T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add spectral arrow named "<#52FF89>&lWind Arrow &r&f(Air T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add lead named "<#AD5B18>&lStone Cage &r&f(Earth T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add netherite scrap named "<#AD5B18>&lRock Crush &r&f(Earth T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+
+
 function use_cooldown(p: player, ability: text, length: timespan) :: boolean:
     set {_key} to "%{_p}%::%{_ability}%"
     if {cooldown::%{_key}%} is set:
@@ -18,10 +20,16 @@ function use_cooldown(p: player, ability: text, length: timespan) :: boolean:
     set {cooldown::%{_key}%} to now
     add {_length} to {cooldown::%{_key}%}
     return true
-function fireball(p: player):
-    if {stats::%{_p}%::flame} is greater than or equal to 5:
-        if use_cooldown({_p}, "Fireball", 5 seconds) is false:
-            stop
+
+
+function fireball(p: entity):
+    if any:
+        {_p} is not a player
+        {stats::%{_p}%::flame} is greater than or equal to 5
+    then:
+        if {_p} is a player:
+            if use_cooldown({_p}, "Fireball", 5 seconds) is false:
+                stop
         set {_shape} to a sphere of radius 0.6
         set particle of {_shape} to 1 flame particle with offset vector(0, 0, 0) with extra 0
         set {_loc} to eye location of {_p}
@@ -52,10 +60,16 @@ function fireball(p: player):
             draw 3 of explosion emitter at {_prev} with offset vector(1, 0.5, 1) with extra 0
             draw 40 of flame at {_prev} with offset vector(1.5, 1.5, 1.5) with extra 0.05
             draw 300 of flame at {_prev} with offset vector(0.3, 0.3, 0.3) with extra 0.2
-function sea_lair(p: player):
-    if {stats::%{_p}%::water} is greater than or equal to 5:
-        if use_cooldown({_p}, "Sea Lair", 5 seconds) is false:
-            stop
+
+
+function sea_lair(p: entity):
+    if any:
+        {_p} is not a player
+        {stats::%{_p}%::water} is greater than or equal to 5
+    then:
+        if {_p} is a player:
+            if use_cooldown({_p}, "Sea Lair", 5 seconds) is false:
+                stop
         set {_c} to location 0.1 meter above {_p}
         set {_r} to 3
         set {_allowed::%uuid of {_p}%} to true
@@ -96,7 +110,6 @@ function sea_lair(p: player):
                                 set {_d} to {_r} + 0.4
                 set {_last::%{_id}%} to {_d}
             loop living entities in radius {_r} around {_c}:
-                set {_sent::%loop-entity%} to false
                 if loop-entity is {_p}:
                     extinguish loop-entity
                 else if {_allowed::%uuid of loop-entity%} is set:
@@ -112,30 +125,179 @@ function sea_lair(p: player):
                     strike lightning effect at loop-entity
                     damage loop-entity by 3
                     set loop-entity on fire for 2 seconds
-                    if loop-entity is a player:
-                        if {_sent::%loop-entity%} is false:
-                            send "&9You have angered the ancient forces of the sea!" to loop-entity
-                            set {_sent::%loop-entity%} to true
             wait 1 tick
-function wind_dash(p: player):
-    set {_dir} to vector from yaw (yaw of {_p}) and pitch (pitch of {_p})
-    set vector length of {_dir} to 2
-    set velocity of {_p} to {_dir}
-    set {_shape} to a sphere of radius 0.8
-    set particle of {_shape} to 1 cloud particle
-    set {_tick} to 0
-    while {_tick} is less than 8:
-        add 1 to {_tick}
-        set {_loc} to location 1 meter above {_p}
-        sync draw shape {_shape} at {_loc}
-        wait 1 tick
+
+
+function wind_slash(p: entity, count: number):
+    if any:
+        {_p} is not a player
+        {stats::%{_p}%::air} is greater than or equal to 5
+    then:
+        if {_p} is a player:
+            if use_cooldown({_p}, "Wind Slash", 10 seconds) is false:
+                stop
+        set {_zero} to 0
+        set {_fwd} to vector from yaw (yaw of {_p}) and pitch (pitch of {_p})
+        set {_right} to vector from yaw ((yaw of {_p}) + 90) and pitch {_zero}
+        set {_up} to vector from yaw (yaw of {_p}) and pitch ((pitch of {_p}) - 90)
+        set {_n} to 0
+        while {_n} is less than {_count}:
+            add 1 to {_n}
+            set {_type} to random integer between 0 and 3
+            set {_roll} to 0
+            set {_lean} to 0
+            if {_type} is 1:
+                set {_lean} to 35
+            else if {_type} is 2:
+                set {_lean} to -35
+            else if {_type} is 3:
+                set {_roll} to 90
+            set {_dir} to ({_right} * cos({_roll})) + ({_up} * sin({_roll}))
+            set {_loc::%{_n}%} to eye location of {_p}
+            set {_start::%{_n}%} to ({_n} - 1) * 4
+            set {_m} to 0
+            set {_ang} to -60
+            while {_ang} is less than or equal to 60:
+                set {_s} to sin({_ang}) * 2.5
+                set {_f} to (cos({_ang}) - 1) * 2.5
+                set {_pt} to ({_dir} * {_s}) + ({_fwd} * {_f})
+                set {_pt} to {_pt} + ({_up} * ({_s} * sin({_lean})))
+                if {_ang} is greater than -60:
+                    add 1 to {_m}
+                    set {_seg} to line from {_prevpt} to {_pt}
+                    set particle of {_seg} to small gust particle
+                    set {_segs::%{_n}%::%{_m}%} to {_seg}
+                set {_prevpt} to {_pt}
+                add 20 to {_ang}
+        set {_tick} to 0
+        while {_tick} is less than (15 + (({_count} - 1) * 4)):
+            add 1 to {_tick}
+            set {_i} to 0
+            while {_i} is less than {_count}:
+                add 1 to {_i}
+                if {_tick} is greater than {_start::%{_i}%}:
+                    if {_tick} is greater than ({_start::%{_i}%} + 15):
+                        set {_done::%{_i}%} to true
+                    if {_done::%{_i}%} is not set:
+                        set {_loc::%{_i}%} to location 1 meters in front of {_loc::%{_i}%}
+                        if block at {_loc::%{_i}%} is not air:
+                            set {_done::%{_i}%} to true
+                        else:
+                            loop {_segs::%{_i}%::*}:
+                                sync draw shape loop-value at {_loc::%{_i}%}
+                            loop living entities in radius 2 around {_loc::%{_i}%}:
+                                if loop-entity is not {_p}:
+                                    set {_id} to "%uuid of loop-entity%"
+                                    if {_hit::%{_i}%::%{_id}%} is not set:
+                                        set {_hit::%{_i}%::%{_id}%} to true
+                                        damage loop-entity by 4
+            wait 1 tick
+
+
+function stone_cage(p: entity):
+    if any:
+        {_p} is not a player
+        {stats::%{_p}%::earth} is greater than or equal to 5
+    then:
+        if {_p} is a player:
+            if use_cooldown({_p}, "Stone Cage", 5 seconds) is false:
+                stop
+        set {_loc} to eye location of {_p}
+        set {_step} to 0
+        while {_step} is less than 50:
+            add 1 to {_step}
+            set {_loc} to location 1 meters in front of {_loc}
+            if block at {_loc} is solid:
+                stop loop
+            set {_start} to location 1 meter above {_p}
+            set {_dir} to vector between {_start} and {_loc}
+            set {_len} to vector length of {_dir}
+            set vector length of {_dir} to 0.5
+            set {_pt} to {_start}
+            set {_k} to 0
+            while {_k} is less than {_len}:
+                draw 1 of block using dirt at {_pt}
+                add {_dir} to {_pt}
+                add 0.5 to {_k}
+            draw 8 of block using dirt at {_loc} with offset vector(0.25, 0.25, 0.25)
+            loop living entities in radius 1.5 around {_loc}:
+                if loop-entity is not {_p}:
+                    if loop-entity is not an armor stand:
+                        set {_target} to loop-entity
+            if {_target} is set:
+                stop loop
+            wait 1 tick
+        if {_target} is set:
+            damage {_target} by 2
+            play sound "block.gravel.break" with volume 2 at location of {_target}
+            draw 30 of block using dirt at location of {_target} with offset vector(0.5, 0.5, 0.5)
+            set {_base} to location of {_target}
+            set {_rad} to 1.8
+            set {_height} to 3.2
+            set {_a} to 0
+            while {_a} is less than 360:
+                set {_na} to {_a} + 20
+                set {_o} to 0
+                while {_o} is less than 360:
+                    set {_ox} to cos({_o}) * 0.1
+                    set {_oz} to sin({_o}) * 0.1
+                    set {_v1} to vector(cos({_a}) * {_rad} + {_ox}, 0, sin({_a}) * {_rad} + {_oz})
+                    set {_v2} to vector(cos({_a}) * {_rad} + {_ox}, {_height}, sin({_a}) * {_rad} + {_oz})
+                    set {_bar} to line from {_v1} to {_v2}
+                    set particle of {_bar} to mycelium particle
+                    set {_bar}'s particle density to 12
+                    add {_bar} to {_bars::*}
+                    add 90 to {_o}
+                set {_h} to 0
+                while {_h} is less than {_height} + 0.1:
+                    set {_r1} to vector(cos({_a}) * {_rad}, {_h}, sin({_a}) * {_rad})
+                    set {_r2} to vector(cos({_na}) * {_rad}, {_h}, sin({_na}) * {_rad})
+                    set {_ring} to line from {_r1} to {_r2}
+                    set particle of {_ring} to 2 mycelium particle
+                    set {_ring}'s particle density to 12
+                    add {_ring} to {_bars::*}
+                    add 0.8 to {_h}
+                add 20 to {_a}
+            set {_floor} to a solid cylinder with radius {_rad} and height 0
+            set particle of {_floor} to mycelium particle
+            set {_floor}'s particle density to 12
+            set {_roof} to a solid cylinder with radius {_rad} and height 0
+            set particle of {_roof} to mycelium particle
+            set {_roof}'s particle density to 12
+            set {_roofloc} to location {_height} meters above {_base}
+            set {_t} to 0
+            while {_t} is less than 160:
+                add 1 to {_t}
+                if {_target} is dead:
+                    stop loop
+                apply glowing 10 to {_target} for 5 seconds
+                set velocity of {_target} to vector(0, 0, 0)
+                if distance between {_target} and {_base} is greater than 0.4:
+                    set {_back} to {_base}
+                    set yaw of {_back} to yaw of {_target}
+                    set pitch of {_back} to pitch of {_target}
+                    teleport {_target} to {_back}
+                if mod({_t}, 2) is 0:
+                    loop {_bars::*}:
+                        sync draw shape loop-value at {_base}
+                    sync draw shape {_floor} at {_base}
+                    sync draw shape {_roof} at {_roofloc}
+                wait 1 tick
+            if {_target} is a player:
+                send "<#AD5B18>&lThe stone entraps you in its unyielding grip..." to {_target}
+
+
 function skill(p: player, held: item):
     if {_held} is fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]":
         fireball({_p})
     else if {_held} is heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]":
         sea_lair({_p})
-    else if {_held} is wind charge named "<#52FF89>&lWind Dash &r&f(Air T1) - [Right-click]":
-        wind_dash({_p})
+    else if {_held} is breeze rod named "<#52FF89>&lWind Slash &r&f(Air T1) - [Right-click]":
+        wind_slash({_p}, 1)
+    else if {_held} is lead named "<#AD5B18>&lStone Cage &r&f(Earth T1) - [Right-click]":
+        stone_cage({_p})
+
+
 command /abilities:
     aliases: /ab
     trigger:
@@ -146,9 +308,12 @@ command /abilities:
             send "&aAbilities enabled!" to {_p}
         else:
             send "&cAbilities Disabled!" to {_p}
+
+
 on first join:
     set {_p} to player
     set_abilities({_p})
+
 
 function switch_hotbar(p: player):
     if {hotbar::%{_p}%} is not set:
@@ -174,6 +339,8 @@ function switch_hotbar(p: player):
         set {has_abilities::%{_p}%} to true
     else:
         set {has_abilities::%{_p}%} to false
+
+
 on right click:
     set {_p} to player
     set {_item} to held item of {_p}
@@ -182,6 +349,8 @@ on right click:
             cancel event
             update_stats({_p})
             skill({_p}, {_item})
+
+
 on inventory click:
     loop {hotbar::%{_p}%::2::*}:
         if event-item is loop-value:

@@ -94,6 +94,8 @@ on inventory click:
     if name of open inventory is "&f&l%{_p}%'s &6&lStats: &c[Main]" or "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]":
         cancel event
         set {_item} to event-item
+        send "&eClicked type: %type of {_item}%" to {_p}
+        send "&eClicked name: %name of {_item}%" to {_p}
         if {_item} is set:
             if {_item} is ender eye:
                 if name of {_item} is "&5&lIntelligence":
@@ -106,6 +108,16 @@ on inventory click:
             else if {_item} is heart of the sea:
                 if name of {_item} is "&9&lWater":
                     add 1 to {stats::%{_p}%::water}
+                    update_stats({_p})
+                    open_magic({_p})
+            else if index of event-slot is 14:
+                if name of {_item} is "<#52FF89>&lAir":
+                    add 1 to {stats::%{_p}%::air}
+                    update_stats({_p})
+                    open_magic({_p})
+            else if {_item} is brick:
+                if name of {_item} is "<#AD5B18>&lEarth":
+                    add 1 to {stats::%{_p}%::earth}
                     update_stats({_p})
                     open_magic({_p})
 on inventory close:
