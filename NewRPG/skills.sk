@@ -1,7 +1,7 @@
 function set_abilities(p: player):
     set {hotbar::%{_p}%::2::*} to nothing
     add fire charge named "&6&lFireball &r&f(Fire T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
-    add blaze rod named "&6&lFlame Blast &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
+    add magma cream named "&6&lFlame Breath &r&f(Fire T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add heart of the sea named "&9&lSea Lair &r&f(Water T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add prismarine shard named "&9&lAquatic Armor &r&f(Water T2) - [Right-click]" to {hotbar::%{_p}%::2::*}
     add breeze rod named "<#52FF89>&lWind Slash &r&f(Air T1) - [Right-click]" to {hotbar::%{_p}%::2::*}
@@ -297,7 +297,6 @@ function skill(p: player, held: item):
     else if {_held} is lead named "<#AD5B18>&lStone Cage &r&f(Earth T1) - [Right-click]":
         stone_cage({_p})
 
-
 command /abilities:
     aliases: /ab
     trigger:
@@ -352,6 +351,7 @@ on right click:
 
 
 on inventory click:
+    set {_p} to player
     loop {hotbar::%{_p}%::2::*}:
         if event-item is loop-value:
             cancel event

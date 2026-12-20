@@ -4,25 +4,35 @@ on load:
     add 12 to {stat_slots::*}
     add 14 to {stat_slots::*}
     add 16 to {stat_slots::*}
+    add 4 to {stat_slots::*}
     set {stat-types::*} to nothing
     add "strength" to {stat-types::*}
     add "endurance" to {stat-types::*}
     add "agility" to {stat-types::*}
     add "intelligence" to {stat-types::*}
+    add "available" to {stat-types::*}
     add "fire" to {stat-types::*}
     add "water" to {stat-types::*}
     add "air" to {stat-types::*}
     add "earth" to {stat-types::*}
+    add "available" to {stat-types::*}
     set {stat-items::*} to nothing
     add diamond sword named "&c&lStrength" to {stat-items::*}
     add diamond chestplate named "&e&lEndurance" to {stat-items::*}
     add diamond boots named "&a&lAgility" to {stat-items::*}
     add ender eye named "&5&lIntelligence" to {stat-items::*}
+    add ender pearl named "&d&lAvailable Points" to {stat-items::*}
+    set {mass-slots::*} to nothing
+    add 19 to {mass-slots::*}
+    add 21 to {mass-slots::*}
+    add 23 to {mass-slots::*}
+    add 25 to {mass-slots::*}
     set {element-items::*} to nothing
     add blaze powder named "&6&lFire" to {element-items::*}
     add heart of the sea named "&9&lWater" to {element-items::*}
     add wind charge named "<#52FF89>&lAir" to {element-items::*}
     add brick named "<#AD5B18>&lEarth" to {element-items::*}
+    add ender pearl named "&d&lAvailable Points" to {element-items::*}
 function check_slot(num: number) :: item:
     set {_x} to 0
     loop {stat_slots::*}:
@@ -36,6 +46,7 @@ function check_stat(stat: text, p: player) :: num:
         set {_end} to {stats::%{_p}%::endurance}
         set {_agi} to {stats::%{_p}%::agility}
         set {_int} to {stats::%{_p}%::intelligence}
+        set {_pts} to {stats::%{_p}%::points}
         set {_flm} to {stats::%{_p}%::flame}
         set {_wtr} to {stats::%{_p}%::water}
         set {_air} to {stats::%{_p}%::air}
@@ -56,68 +67,138 @@ function check_stat(stat: text, p: player) :: num:
             set {_count} to {_air}
         else if lowercase {_stat} is "earth":
             set {_count} to {_ert}
+        else if lowercase {_stat} is "available":
+            set {_count} to {_pts}
         else:
-            set {_count} to 1
+            set {_count} to 0
     else:
-        set {_count} to 1
+        set {_count} to 0
     return {_count}
 
 function open_main(p: player):
     set {_g} to chest inventory with 3 rows named "&f&l%{_p}%'s &6&lStats: &c[Main]"
     set {_x} to 0
+    loop {mass-slots::*}:
+        add 1 to {_x}
+        if loop-value is not 25:
+            set slot loop-value of {_g} to lime stained glass pane named "&a&lMass Upgrades: &f[%name of {stat-items::%{_x}%}%&f]"
+    set {_x} to 0
     loop {stat_slots::*}:
         add 1 to {_x}
         set {_count} to check_stat({stat-types::%{_x}%}, {_p})
-        set slot loop-value of {_g} to {_count} of {stat-items::%{_x}%}
+        if {_count} is not set:
+            set {_count} to 1
+        set {_it} to 1 of {stat-items::%{_x}%}
+        set name of {_it} to "%name of {stat-items::%{_x}%}% &7- &f%{_count}%"
+        set slot loop-value of {_g} to {_it}
     loop 27 times:
         set {_slot} to slot (loop-number - 1) of {_g}
         if {_slot} is air:
-            set slot (loop-number - 1) of {_g} to pink stained glass pane
+            set slot (loop-number - 1) of {_g} to pink stained glass pane named ""
     open {_g} to {_p}
 
 function open_magic(p: player):
     set {_g} to chest inventory with 3 rows named "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]"
     set {_x} to 0
-    set {_y} to 4
+    set {_y} to 5
+    loop {mass-slots::*}:
+        add 1 to {_x}
+        set slot loop-value of {_g} to lime stained glass pane named "&a&lMass Upgrades: &f[%name of {element-items::%{_x}%}%&f]"
+    set {_x} to 0
     loop {stat_slots::*}:
         add 1 to {_x}
         add 1 to {_y}
         set {_count} to check_stat({stat-types::%{_y}%}, {_p})
-        set slot loop-value of {_g} to {_count} of {element-items::%{_x}%}
+        if {_count} is not set:
+            set {_count} to 1
+        set {_it} to 1 of {element-items::%{_x}%}
+        set name of {_it} to "%name of {element-items::%{_x}%}% &7- &f%{_count}%"
+        set slot loop-value of {_g} to {_it}
     loop 27 times:
         set {_slot} to slot (loop-number - 1) of {_g}
         if {_slot} is air:
-            set slot (loop-number - 1) of {_g} to pink stained glass pane
+            set slot (loop-number - 1) of {_g} to pink stained glass pane named ""
     open {_g} to {_p}
 on inventory click:
     set {_p} to player
-    if name of open inventory is "&f&l%{_p}%'s &6&lStats: &c[Main]" or "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]":
+    if name of open inventory contains "&f&l%{_p}%'s &6&lStats: &c[Main]" or "&f&l%{_p}%'s &6&lStats: &5[Magic Mastery]" or "&a&lMass Upgrades":
         cancel event
         set {_item} to event-item
-        send "&eClicked type: %type of {_item}%" to {_p}
-        send "&eClicked name: %name of {_item}%" to {_p}
         if {_item} is set:
-            if {_item} is ender eye:
-                if name of {_item} is "&5&lIntelligence":
+            if name of open inventory contains "&a&lMass Upgrades":
+                cancel event
+                set {_item} to event-item
+                if {_item} is lime dye:
+                    set {_amt} to 0
+                    if name of {_item} contains "x25":
+                        set {_amt} to 25
+                    else if name of {_item} contains "x10":
+                        set {_amt} to 10
+                    else if name of {_item} contains "x5":
+                        set {_amt} to 5
+                    if {_amt} is greater than 0:
+                        set {_title} to name of open inventory
+                        delete {_key}
+                        if {_title} contains "Strength":
+                            set {_key} to "strength"
+                        else if {_title} contains "Endurance":
+                            set {_key} to "endurance"
+                        else if {_title} contains "Agility":
+                            set {_key} to "agility"
+                        else if {_title} contains "Fire":
+                            set {_key} to "flame"
+                        else if {_title} contains "Water":
+                            set {_key} to "water"
+                        else if {_title} contains "Air":
+                            set {_key} to "air"
+                        else if {_title} contains "Earth":
+                            set {_key} to "earth"
+                        if {_key} is set:
+                            if {stats::%{_p}%::points} - {_amt} is greater than or equal to 0:
+                                add {_amt} to {stats::%{_p}%::%{_key}%}
+                                remove {_amt} from {stats::%{_p}%::points}
+                                update_stats({_p})
+                                send "&aUpgraded &f%{_key}% &aby &f%{_amt}%&a." to {_p}
+            else if {_item} is lime stained glass pane:
+                if name of {_item} contains "Mass Upgrades":
+                    set {_title} to name of {_item}
+                    wait 1 tick
+                    set {_h} to hopper inventory named {_title}
+                    set slot 0 of {_h} to gray stained glass pane named " "
+                    set slot 1 of {_h} to lime dye named "&a&lUpgrade x5"
+                    set slot 2 of {_h} to lime dye named "&a&lUpgrade x10"
+                    set slot 3 of {_h} to lime dye named "&a&lUpgrade x25"
+                    set slot 4 of {_h} to gray stained glass pane named " "
+                    open {_h} to {_p}
+            else if {_item} is ender eye:
+                if name of {_item} contains "&5&lIntelligence":
                     open_magic({_p})
             else if {_item} is blaze powder:
-                if name of {_item} is "&6&lFire":
-                    add 1 to {stats::%{_p}%::flame}
+                if name of {_item} contains "&6&lFire":
+                    if {stats::%{_p}%::points} - 1 is greater than or equal to 0:
+                        add 1 to {stats::%{_p}%::flame}
+                        remove 1 from {stats::%{_p}%::points}
                     update_stats({_p})
                     open_magic({_p})
             else if {_item} is heart of the sea:
-                if name of {_item} is "&9&lWater":
-                    add 1 to {stats::%{_p}%::water}
+                if name of {_item} contains "&9&lWater":
+                    if {stats::%{_p}%::points} - 1 is greater than or equal to 0:
+                        add 1 to {stats::%{_p}%::water}
+                        remove 1 from {stats::%{_p}%::points}
                     update_stats({_p})
                     open_magic({_p})
             else if index of event-slot is 14:
-                if name of {_item} is "<#52FF89>&lAir":
-                    add 1 to {stats::%{_p}%::air}
+                if name of {_item} contains "<#52FF89>&lAir":
+                    if {stats::%{_p}%::points} - 1 is greater than or equal to 0:
+                        add 1 to {stats::%{_p}%::air}
+                        remove 1 from {stats::%{_p}%::points}
                     update_stats({_p})
                     open_magic({_p})
             else if {_item} is brick:
-                if name of {_item} is "<#AD5B18>&lEarth":
-                    add 1 to {stats::%{_p}%::earth}
+                if name of {_item} contains "<#AD5B18>&lEarth":
+                    if {stats::%{_p}%::points} - 1 is greater than or equal to 0:
+                        add 1 to {stats::%{_p}%::earth}
+                        remove 1 from {stats::%{_p}%::points}
                     update_stats({_p})
                     open_magic({_p})
 on inventory close:
