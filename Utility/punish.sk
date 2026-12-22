@@ -27,7 +27,7 @@ function send_log(user: player, target: player, type: text, duration: text, reas
         footer: new footer named "Posted by the mod team"
         saveInto: {_embed}
     create a new webhook message:
-        webhook: "https://discord.com/api/webhooks/1584685618896703598/PeN08pqn2lMmCoQq-hf5TXOAMVsQbHMadAUfhUQDPuxgLpOXviWVM6hPceivuHnoD4_E"
+        webhook: "INSERT WEBHOOK HERE"
         embed: {_embed}
 
 function grantTemp(tier: num,p: player):
