@@ -5,13 +5,20 @@
 # -------------------------
 # Grants Temp Permissions
 # -------------------------
-#REQUIRES SkCord
+
 function send_log(user: player, target: player, type: text, duration: text, reason: text):
+    set {_msg} to "%{_user}% has %{_type}% %{_target}% (%{_duration}%) for %{_reason}%!"
+    create a new embed:
+        title: "Punishment Log:"
+        color: "##ED4245"
+        timestamp: true
+        description: "%{_msg}%"
+        author: new author with name "Litebans Log"
+        footer: new footer named "Posted by the mod team"
+        saveInto: {_embed}
     create a new webhook message:
         webhook: "https://discord.com/api/webhooks/1584685618896703598/PeN08pqn2lMmCoQq-hf5TXOAMVsQbHMadAUfhUQDPuxgLpOXviWVM6hPceivuHnoD4_E"
-        message: "%{_user}% has %{_type}% %{_target}% (%{_duration}%) for %{_reason}%!"
-        username: "Blitz-Litebans: Log"
-        avatar: ""
+        embed: {_embed}
 
 function grantTemp(tier: num,p: player):
     if {_p} does not have permission "blitzchat.owner":
