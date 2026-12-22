@@ -9,4 +9,5 @@
 <br>-skript-db
 <br>-skript-gui
 <br>-FoxPapiSkriptExpansion
+<br>-SkCord
 <br>-Most, if not all, WILL run on Minecraft 1.21.11
