@@ -1,0 +1,25 @@
+on break:
+    if player's gamemode is creative:
+        stop
+    if {d2i::enabled::%uuid of player%} is not true:
+        stop
+    set {_p} to player
+    set {_key} to "%type of event-block%"
+    set {_xp} to the dropped experience
+    cancel the drops of items
+    if {cd::replace::%{_key}%} is not true:
+        set {_drops::*} to drops of event-block using {_p}'s tool
+        give {_drops::*} to {_p}
+    if {_xp} is set:
+        set the dropped experience to 0
+        drop {_xp} at location of {_p}
+
+command /drop2inv:
+    permission: drop2inv.use
+    trigger:
+        if {d2i::enabled::%uuid of player%} is true:
+            delete {d2i::enabled::%uuid of player%}
+            send "&cDrop2Inv disabled."
+        else:
+            set {d2i::enabled::%uuid of player%} to true
+            send "&aDrop2Inv enabled."

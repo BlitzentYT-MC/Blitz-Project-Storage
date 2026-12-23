@@ -1,0 +1,159 @@
+# ---------------------------
+# Custom Drops (GUI editor)
+# ---------------------------
+
+function cd_open_main(p: player):
+    delete {cd::map::%uuid of {_p}%::*}
+    set {_g} to chest inventory with 6 rows named "Custom Drops"
+    set {_s} to 0
+    loop {cd::blocks::*}:
+        if {_s} is greater than 44:
+            stop loop
+        set {_key} to loop-index
+        set {_it} to 1 of {cd::icon::%{_key}%}
+        set name of {_it} to "&e%{_key}%"
+        set {_n} to size of {cd::drops::%{_key}%::*}
+        set {_lore::1} to "&7Custom drops: &f%{_n}%"
+        set {_lore::2} to "&7Replaces vanilla: &f%{cd::replace::%{_key}%}%"
+        set {_lore::3} to "&aClick to edit"
+        set lore of {_it} to {_lore::*}
+        set slot {_s} of {_g} to {_it}
+        set {cd::map::%uuid of {_p}%::%{_s}%} to {_key}
+        add 1 to {_s}
+    set slot 49 of {_g} to lime dye named "&aAdd block in your hand"
+    open {_g} to {_p}
+
+function cd_open_edit(p: player, key: text):
+    delete {cd::dmap::%uuid of {_p}%::*}
+    set {cd::editing::%uuid of {_p}%} to {_key}
+    set {_g} to chest inventory with 6 rows named "Edit Drops"
+    set {_s} to 0
+    loop {cd::drops::%{_key}%::*}:
+        if {_s} is greater than 44:
+            stop loop
+        set {_id} to loop-index
+        set {_it} to 1 of loop-value
+        set {_chance} to {cd::chance::%{_key}%::%{_id}%}
+        set {_lore::1} to "&7Chance: &f%{_chance}%%%"
+        set {_lore::2} to "&aLeft click: +10%%"
+        set {_lore::3} to "&cRight click: -10%% (removes at 0)"
+        set lore of {_it} to {_lore::*}
+        set slot {_s} of {_g} to {_it}
+        set {cd::dmap::%uuid of {_p}%::%{_s}%} to {_id}
+        add 1 to {_s}
+    set slot 45 of {_g} to lime dye named "&aAdd item in your hand as a drop"
+    set slot 46 of {_g} to paper named "&eReplace vanilla drops: &f%{cd::replace::%{_key}%}%"
+    set slot 49 of {_g} to arrow named "&7Back"
+    set slot 53 of {_g} to barrier named "&cDelete this block's drops"
+    open {_g} to {_p}
+
+command /customdrops:
+    permission: customdrops.admin
+    trigger:
+        cd_open_main(player)
+
+on inventory click:
+    set {_p} to player
+    set {_open} to name of open inventory of {_p}
+    if {_open} is not set:
+        stop
+    if {_open} does not contain "Custom Drops":
+        if {_open} does not contain "Edit Drops":
+            stop
+    cancel event
+    if name of event-inventory is not {_open}:
+        stop
+    set {_slot} to index of event-slot
+    set {_held} to {_p}'s tool
+
+    # ----- Main menu -----
+    if {_open} contains "Custom Drops":
+        if {_slot} is 49:
+            if {_held} is air:
+                send "&cHold a block first." to {_p}
+                stop
+            set {_key} to "%type of {_held}%"
+            if {cd::blocks::%{_key}%} is set:
+                send "&cThat block is already configured." to {_p}
+                stop
+            set {cd::blocks::%{_key}%} to true
+            set {cd::icon::%{_key}%} to 1 of {_held}
+            set {cd::replace::%{_key}%} to false
+            wait 1 tick
+            cd_open_main({_p})
+            stop
+        set {_key} to {cd::map::%uuid of {_p}%::%{_slot}%}
+        if {_key} is set:
+            wait 1 tick
+            cd_open_edit({_p}, {_key})
+        stop
+
+    # ----- Edit menu -----
+    set {_key} to {cd::editing::%uuid of {_p}%}
+    if {_key} is not set:
+        stop
+    if {_slot} is 45:
+        if {_held} is air:
+            send "&cHold an item first." to {_p}
+            stop
+        add 1 to {cd::nextid}
+        set {_id} to {cd::nextid}
+        set {cd::drops::%{_key}%::%{_id}%} to {_held}
+        set {cd::chance::%{_key}%::%{_id}%} to 100
+        wait 1 tick
+        cd_open_edit({_p}, {_key})
+        stop
+    if {_slot} is 46:
+        if {cd::replace::%{_key}%} is true:
+            set {cd::replace::%{_key}%} to false
+        else:
+            set {cd::replace::%{_key}%} to true
+        wait 1 tick
+        cd_open_edit({_p}, {_key})
+        stop
+    if {_slot} is 49:
+        wait 1 tick
+        cd_open_main({_p})
+        stop
+    if {_slot} is 53:
+        delete {cd::blocks::%{_key}%}
+        delete {cd::icon::%{_key}%}
+        delete {cd::replace::%{_key}%}
+        delete {cd::drops::%{_key}%::*}
+        delete {cd::chance::%{_key}%::*}
+        wait 1 tick
+        cd_open_main({_p})
+        stop
+    if {_slot} is less than 45:
+        set {_id} to {cd::dmap::%uuid of {_p}%::%{_slot}%}
+        if {_id} is not set:
+            stop
+        if click type is left mouse button:
+            add 10 to {cd::chance::%{_key}%::%{_id}%}
+            if {cd::chance::%{_key}%::%{_id}%} is greater than 100:
+                set {cd::chance::%{_key}%::%{_id}%} to 100
+        else if click type is right mouse button:
+            remove 10 from {cd::chance::%{_key}%::%{_id}%}
+            if {cd::chance::%{_key}%::%{_id}%} is less than or equal to 0:
+                delete {cd::drops::%{_key}%::%{_id}%}
+                delete {cd::chance::%{_key}%::%{_id}%}
+        wait 1 tick
+        cd_open_edit({_p}, {_key})
+
+# ----- The actual drops -----
+on break:
+    if player's gamemode is creative:
+        stop
+    set {_p} to player
+    set {_key} to "%type of event-block%"
+    if {cd::blocks::%{_key}%} is not set:
+        stop
+    if {cd::replace::%{_key}%} is true:
+        cancel the drops of items
+    loop {cd::drops::%{_key}%::*}:
+        set {_chance} to {cd::chance::%{_key}%::%loop-index%}
+        if random number between 0 and 100 is less than {_chance}:
+            if {d2i::enabled::%uuid of {_p}%} is true:
+                give loop-value to {_p}
+            else:
+                drop loop-value at location of event-block

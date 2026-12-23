@@ -1,0 +1,246 @@
+function drill_process(p: player, b: block, tool: item):
+    set {_key} to "%type of {_b}%"
+
+    # Check if this block has custom drops
+    set {_custom} to false
+    if {cd::blocks::%{_key}%} is set:
+        set {_custom} to true
+
+    # Check drop-to-inventory
+    set {_d2i} to false
+    if {d2i::enabled::%uuid of {_p}%} is true:
+        set {_d2i} to true
+
+    # Check whether custom drops replace vanilla drops
+    set {_replace} to false
+    if {_custom} is true:
+        if {cd::replace::%{_key}%} is true:
+            set {_replace} to true
+
+    # Get vanilla drops unless replacement is enabled
+    if {_replace} is false:
+        set {_items::*} to drops of {_b} using {_tool}
+
+    # Roll custom drops
+    if {_custom} is true:
+        loop {cd::drops::%{_key}%::*}:
+            set {_chance} to {cd::chance::%{_key}%::%loop-index%}
+
+            if random number between 0 and 100 is less than {_chance}:
+                add loop-value to {_items::*}
+
+    # Deliver all drops
+    if {_d2i} is true:
+        give {_items::*} to {_p}
+    else:
+        loop {_items::*}:
+            drop loop-value at location of {_b}
+
+    # Remove the block
+    set block at location of {_b} to air
+
+on block drop:
+    set {_p} to event-player
+    set {_id} to "%uuid of {_p}%"
+
+    if {drill::processing::%{_id}%} is not true:
+        stop
+
+    set {_key} to {drill::key::%{_id}%}
+    set {_custom} to {drill::custom::%{_id}%}
+    set {_d2i} to {drill::d2i::%{_id}%}
+
+    set {_replace} to false
+    if {_custom} is true:
+        if {cd::replace::%{_key}%} is true:
+            set {_replace} to true
+
+    # Existing vanilla drops
+    if {_replace} is false:
+        set {_items::*} to event-items
+
+    # Custom drop rolls
+    if {_custom} is true:
+        loop {cd::drops::%{_key}%::*}:
+            set {_chance} to {cd::chance::%{_key}%::%loop-index%}
+            if random number between 0 and 100 is less than {_chance}:
+                add loop-value to {_items::*}
+
+    # Replace vanilla drop entities when necessary
+    if {_replace} is true:
+        loop event-entities:
+            delete loop-entity
+
+    # Deliver resulting items
+    if {_d2i} is true:
+        loop event-entities:
+            delete loop-entity
+        give {_items::*} to {_p}
+    else if {_replace} is true:
+        loop {_items::*}:
+            drop loop-value at event-location
+    else:
+        if {_custom} is true:
+            loop {cd::drops::%{_key}%::*}:
+                set {_chance} to {cd::chance::%{_key}%::%loop-index%}
+                if random number between 0 and 100 is less than {_chance}:
+                    drop loop-value at event-location
+
+
+on break:
+    send "&a[DEBUG 1] Break event triggered!" to player
+
+    if player's gamemode is creative:
+        stop
+
+    set {_p} to player
+
+    send "&e[DEBUG 2] Checking drill..." to {_p}
+
+    if {drill::processing::%uuid of {_p}%} is true:
+        stop
+
+    if {drill::off::%uuid of {_p}%} is set:
+        send "&c[DEBUG] Drill is toggled OFF!" to {_p}
+        stop
+
+    set {_tool} to {_p}'s tool
+
+    send "&b[DEBUG 3] Tool: %type of {_tool}%" to {_p}
+    send "&b[DEBUG 4] Lore: %lore of {_tool}%" to {_p}
+
+    if "%type of {_tool}%" doesn't contain "pickaxe":
+        send "&c[DEBUG] Not a pickaxe!" to {_p}
+        stop
+
+    if "%lore of {_tool}%" doesn't contain "Drill":
+        send "&c[DEBUG] No Drill lore!" to {_p}
+        stop
+
+    send "&a[DEBUG 5] Drill successfully activated!" to {_p}
+    if player's gamemode is creative:
+        stop
+
+    set {_p} to player
+
+    # Prevent recursive drilling
+    if {drill::processing::%uuid of {_p}%} is true:
+        stop
+
+    if {drill::off::%uuid of {_p}%} is set:
+        stop
+
+    set {_tool} to {_p}'s tool
+
+    if "%type of {_tool}%" doesn't contain "pickaxe":
+        stop
+
+    if "%lore of {_tool}%" doesn't contain "Drill":
+        stop
+    send "&aDrill activated!" to {_p}
+    set {_b} to event-block
+    set {_pitch} to pitch of {_p}
+    set {_yaw} to yaw of {_p}
+
+    # FIX 1: Initialize offsets outside the conditions
+    set {_o::*} to -1, 0 and 1
+
+    # FIX 2: Correct negative yaw handling
+    if abs({_pitch}) is greater than 45:
+        set {_mode} to "y"
+    else if {_yaw} is between 45 and 135:
+        set {_mode} to "x"
+    else if {_yaw} is between -135 and -45:
+        set {_mode} to "x"
+    else:
+        set {_mode} to "z"
+
+    set {_xOffsets::*} to -1, 0 and 1
+    set {_yOffsets::*} to -1, 0 and 1
+
+    set {_xOffsets::*} to -1, 0 and 1
+    set {_yOffsets::*} to -1, 0 and 1
+
+    loop {_xOffsets::*}:
+        set {_a} to loop-value-1
+
+        loop {_yOffsets::*}:
+            set {_c} to loop-value-2
+
+            if {_a} is 0:
+                if {_c} is 0:
+                    continue
+
+            set {_loc} to location of {_b}
+
+            if {_mode} is "y":
+                set {_loc} to {_loc} offset by vector({_a}, 0, {_c})
+            else if {_mode} is "x":
+                set {_loc} to {_loc} offset by vector(0, {_a}, {_c})
+            else:
+                set {_loc} to {_loc} offset by vector({_a}, {_c}, 0)
+
+            set {_t} to block at {_loc}
+
+            send "&eA=%{_a}% C=%{_c}% | LOC=%{_loc}% | BLOCK=%type of {_t}%" to {_p}
+
+            if {_t} is air or bedrock or water or lava:
+                continue
+
+            drill_process({_p}, {_t}, {_tool})
+
+command /drill [<text>]:
+    trigger:
+        set {_p} to player
+        set {_sub} to lowercase arg-1
+
+        if {_sub} is "add":
+            if {_p} doesn't have permission "drill.add":
+                send "&cYou don't have permission to do that." to {_p}
+                stop
+
+            set {_tool} to {_p}'s tool
+
+            if "%type of {_tool}%" doesn't contain "pickaxe":
+                send "&cHold a pickaxe first." to {_p}
+                stop
+
+            if "%lore of {_tool}%" contains "Drill":
+                send "&cThis pickaxe already has Drill." to {_p}
+                stop
+
+            set {_lore::*} to lore of {_tool}
+            add "&7Drill I" to {_lore::*}
+            set lore of {_p}'s tool to {_lore::*}
+            send "&aAdded Drill to your pickaxe." to {_p}
+
+        else if {_sub} is "remove":
+            if {_p} doesn't have permission "drill.add":
+                send "&cYou don't have permission to do that." to {_p}
+                stop
+
+            set {_tool} to {_p}'s tool
+
+            if "%lore of {_tool}%" doesn't contain "Drill":
+                send "&cThis item doesn't have Drill." to {_p}
+                stop
+
+            set {_old::*} to lore of {_tool}
+
+            loop {_old::*}:
+                if "%loop-value%" doesn't contain "Drill":
+                    add loop-value to {_new::*}
+
+            set lore of {_p}'s tool to {_new::*}
+            send "&aRemoved Drill from your pickaxe." to {_p}
+
+        else if {_sub} is "toggle":
+            if {drill::off::%uuid of {_p}%} is set:
+                delete {drill::off::%uuid of {_p}%}
+                send "&aDrill enabled." to {_p}
+            else:
+                set {drill::off::%uuid of {_p}%} to true
+                send "&cDrill disabled." to {_p}
+
+        else:
+            send "&eUsage: /drill <add|remove|toggle>" to {_p}
