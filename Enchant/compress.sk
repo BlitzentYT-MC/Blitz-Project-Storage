@@ -1,0 +1,556 @@
+# ==========================================
+# CUSTOM ITEM COMPRESSOR
+# Paper 1.21.11 | Skript 2.17.2
+# ==========================================
+
+options:
+    prefix: &8[&bCompressor&8] &r
+
+
+# ==========================================
+# PLACEHOLDER CHECK
+# ==========================================
+
+function compress_placeholder(i: item) :: boolean:
+    if type of {_i} is yellow stained glass pane:
+        if name of {_i} is "&ePlace Ingredient Here":
+            return true
+
+    if type of {_i} is lime stained glass pane:
+        if name of {_i} is "&aPlace Result Here":
+            return true
+
+    return false
+
+
+# ==========================================
+# AUTOMATIC COMPRESSION
+# ==========================================
+
+function compress_check(p: player):
+# Require a Compressor item anywhere in inventory
+    set {_hasCompressor} to false
+
+    loop all items in {_p}'s inventory:
+        if "%lore of loop-item%" contains "compressor":
+            set {_hasCompressor} to true
+            stop loop
+
+    if {_hasCompressor} is false:
+        stop
+    set {_uuid} to uuid of {_p}
+
+    if {compress::busy::%{_uuid}%} is true:
+        stop
+
+    set {compress::busy::%{_uuid}%} to true
+
+    loop {compress::recipes::*}:
+        set {_id} to loop-index
+
+        set {_input} to {compress::input::%{_id}%}
+        set {_required} to {compress::amount::%{_id}%}
+        set {_result} to {compress::result::%{_id}%}
+
+        if {_input} is not set:
+            continue
+
+        if {_result} is not set:
+            continue
+
+        if {_required} is not set:
+            continue
+
+        if {_required} is less than 1:
+            continue
+
+        set {_count} to 0
+
+        loop all items in {_p}'s inventory:
+            if loop-item is {_input}:
+                add item amount of loop-item to {_count}
+
+        while {_count} is greater than or equal to {_required}:
+            if {_p}'s inventory does not contain {_required} of {_input}:
+                stop loop
+
+            remove {_required} of {_input} from {_p}'s inventory
+            give {_result} to {_p}
+
+            remove {_required} from {_count}
+
+    delete {compress::busy::%{_uuid}%}
+
+
+# ==========================================
+# CHECK AFTER ITEM PICKUP
+# ==========================================
+
+on pickup:
+    if event-entity is not a player:
+        stop
+
+    set {_p} to event-entity
+
+    wait 1 tick
+
+    compress_check({_p})
+
+
+# ==========================================
+# MAIN GUI
+# ==========================================
+
+function compress_open(p: player):
+    set {_uuid} to uuid of {_p}
+
+    delete {compress::map::%{_uuid}%::*}
+
+    set {_g} to chest inventory with 6 rows named "Item Compressor"
+    set {_s} to 0
+
+    loop {compress::recipes::*}:
+        if {_s} is greater than 44:
+            stop loop
+
+        set {_id} to loop-index
+        set {_input} to {compress::input::%{_id}%}
+        set {_amount} to {compress::amount::%{_id}%}
+        set {_result} to {compress::result::%{_id}%}
+
+        if {_input} is not set:
+            continue
+
+        if {_result} is not set:
+            continue
+
+        set {_icon} to {_result}
+
+        set {_lore::1} to "&7Required: &f%{_amount}% x %type of {_input}%"
+        set {_lore::2} to "&7Result: &f%type of {_result}%"
+        set {_lore::3} to "&cRight click to delete"
+
+        set lore of {_icon} to {_lore::*}
+
+        set slot {_s} of {_g} to {_icon}
+        set {compress::map::%{_uuid}%::%{_s}%} to {_id}
+
+        add 1 to {_s}
+
+    set slot 49 of {_g} to lime dye named "&aCreate Compression Recipe"
+
+    open {_g} to {_p}
+
+
+# ==========================================
+# RECIPE EDITOR
+# ==========================================
+
+function compress_editor(p: player):
+    set {_uuid} to uuid of {_p}
+    set {_g} to chest inventory with 3 rows named "Compression Editor"
+
+    set slot 4 of {_g} to book named "&bCompression Recipe" with lore "&7Ingredient: Slot 11", "&7Quantity: Slot 13", "&7Result: Slot 15"
+
+    # INGREDIENT
+    set {_input} to {compress::temp::input::%{_uuid}%}
+
+    if {_input} is set:
+        set slot 11 of {_g} to {_input}
+    else:
+        set slot 11 of {_g} to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Click with an item on your cursor"
+
+    # QUANTITY
+    set {_amount} to {compress::temp::amount::%{_uuid}%}
+
+    if {_amount} is not set:
+        set {_amount} to 9
+
+    set slot 13 of {_g} to paper named "&eRequired Quantity: &f%{_amount}%" with lore "&7Click to enter a quantity", "&7Type the number in chat"
+
+    # RESULT
+    set {_result} to {compress::temp::result::%{_uuid}%}
+
+    if {_result} is set:
+        set slot 15 of {_g} to {_result}
+    else:
+        set slot 15 of {_g} to lime stained glass pane named "&aPlace Result Here" with lore "&7Click with an item on your cursor"
+
+    set slot 22 of {_g} to lime dye named "&aSave Recipe"
+    set slot 26 of {_g} to arrow named "&7Back"
+
+    open {_g} to {_p}
+
+
+# ==========================================
+# ADMIN COMMAND
+# ==========================================
+
+command /compressor:
+    permission: compressor.admin
+    permission message: &cYou don't have permission.
+    trigger:
+        compress_open(player)
+
+
+# ==========================================
+# INVENTORY CLICK HANDLING
+# ==========================================
+
+on inventory click:
+    set {_p} to player
+    set {_uuid} to uuid of {_p}
+    set {_open} to name of open inventory of {_p}
+
+    if {_open} is not "Item Compressor":
+        if {_open} is not "Compression Editor":
+            stop
+
+    # Prevent shift-clicking
+    if click type is left mouse button with shift:
+        cancel event
+        stop
+
+    if click type is right mouse button with shift:
+        cancel event
+        stop
+
+    # Prevent number-key swapping
+    if click type is number key:
+        cancel event
+        stop
+
+    set {_slot} to index of event-slot
+
+    # ======================================
+    # MAIN MENU
+    # ======================================
+
+    if {_open} is "Item Compressor":
+        cancel event
+
+        if name of event-inventory is not {_open}:
+            stop
+
+        if {_slot} is 49:
+            delete {compress::temp::input::%{_uuid}%}
+            delete {compress::temp::result::%{_uuid}%}
+            set {compress::temp::amount::%{_uuid}%} to 9
+
+            wait 1 tick
+            compress_editor({_p})
+            stop
+
+        set {_id} to {compress::map::%{_uuid}%::%{_slot}%}
+
+        if {_id} is not set:
+            stop
+
+        if click type is right mouse button:
+            delete {compress::recipes::%{_id}%}
+            delete {compress::input::%{_id}%}
+            delete {compress::amount::%{_id}%}
+            delete {compress::result::%{_id}%}
+
+            send "{@prefix}&aRecipe deleted." to {_p}
+
+            wait 1 tick
+            compress_open({_p})
+
+        stop
+
+    # ======================================
+    # EDITOR
+    # ======================================
+
+    if {_open} is "Compression Editor":
+
+        # Allow normal player inventory interaction
+        if name of event-inventory is not {_open}:
+            stop
+
+        cancel event
+
+        # INGREDIENT SLOT
+        if {_slot} is 11:
+            set {_cursor} to cursor slot of {_p}
+
+            if {_cursor} is not air:
+                if {compress::temp::input::%{_uuid}%} is set:
+                    send "{@prefix}&cRemove the existing ingredient first." to {_p}
+                    stop
+
+                set {_item} to 1 of {_cursor}
+                set {compress::temp::input::%{_uuid}%} to {_item}
+
+                set {_count} to item amount of {_cursor}
+
+                if {_count} is greater than 1:
+                    remove 1 from {_count}
+                    set item amount of cursor slot of {_p} to {_count}
+                else:
+                    set cursor slot of {_p} to air
+
+                set slot 11 of event-inventory to {_item}
+                stop
+
+            set {_old} to {compress::temp::input::%{_uuid}%}
+
+            if {_old} is set:
+                set cursor slot of {_p} to {_old}
+                delete {compress::temp::input::%{_uuid}%}
+
+                set slot 11 of event-inventory to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Click with an item on your cursor"
+
+            stop
+
+        # QUANTITY INPUT
+        if {_slot} is 13:
+            set {compress::typing::%{_uuid}%} to true
+
+            send "{@prefix}&eEnter the required quantity in chat." to {_p}
+            send "&7Type &ccancel &7to cancel." to {_p}
+
+            close {_p}'s inventory
+            stop
+
+        # RESULT SLOT
+        if {_slot} is 15:
+            set {_cursor} to cursor slot of {_p}
+
+            if {_cursor} is not air:
+                if {compress::temp::result::%{_uuid}%} is set:
+                    send "{@prefix}&cRemove the existing result first." to {_p}
+                    stop
+
+                set {compress::temp::result::%{_uuid}%} to {_cursor}
+                set slot 15 of event-inventory to {_cursor}
+                set cursor slot of {_p} to air
+                stop
+
+            set {_old} to {compress::temp::result::%{_uuid}%}
+
+            if {_old} is set:
+                set cursor slot of {_p} to {_old}
+                delete {compress::temp::result::%{_uuid}%}
+
+                set slot 15 of event-inventory to lime stained glass pane named "&aPlace Result Here" with lore "&7Click with an item on your cursor"
+
+            stop
+
+        # SAVE RECIPE
+        if {_slot} is 22:
+            set {_input} to {compress::temp::input::%{_uuid}%}
+            set {_result} to {compress::temp::result::%{_uuid}%}
+            set {_amount} to {compress::temp::amount::%{_uuid}%}
+
+            if {_input} is not set:
+                send "{@prefix}&cSet an ingredient first." to {_p}
+                stop
+
+            if {_result} is not set:
+                send "{@prefix}&cSet a result first." to {_p}
+                stop
+
+            if {_amount} is not set:
+                set {_amount} to 9
+
+            if {_amount} is less than 1:
+                send "{@prefix}&cQuantity must be at least 1." to {_p}
+                stop
+
+            add 1 to {compress::nextid}
+            set {_id} to {compress::nextid}
+
+            set {compress::recipes::%{_id}%} to true
+            set {compress::input::%{_id}%} to {_input}
+            set {compress::amount::%{_id}%} to {_amount}
+            set {compress::result::%{_id}%} to {_result}
+
+            # Return configuration items
+            give {_input} to {_p}
+            give {_result} to {_p}
+
+            delete {compress::temp::input::%{_uuid}%}
+            delete {compress::temp::result::%{_uuid}%}
+            delete {compress::temp::amount::%{_uuid}%}
+
+            send "{@prefix}&aCompression recipe saved!" to {_p}
+
+            wait 1 tick
+            compress_open({_p})
+            stop
+
+        # BACK
+        if {_slot} is 26:
+            set {_input} to {compress::temp::input::%{_uuid}%}
+            set {_result} to {compress::temp::result::%{_uuid}%}
+
+            if {_input} is set:
+                give {_input} to {_p}
+
+            if {_result} is set:
+                give {_result} to {_p}
+
+            delete {compress::temp::input::%{_uuid}%}
+            delete {compress::temp::result::%{_uuid}%}
+            delete {compress::temp::amount::%{_uuid}%}
+
+            wait 1 tick
+            compress_open({_p})
+            stop
+
+
+# ==========================================
+# CHAT QUANTITY INPUT
+# ==========================================
+
+on chat:
+    set {_p} to player
+    set {_uuid} to uuid of {_p}
+
+    if {compress::typing::%{_uuid}%} is not true:
+        stop
+
+    cancel event
+
+    set {_text} to message
+
+    if {_text} is "cancel":
+        delete {compress::typing::%{_uuid}%}
+
+        wait 1 tick
+        compress_editor({_p})
+        stop
+
+    set {_amount} to {_text} parsed as integer
+
+    if {_amount} is not set:
+        send "{@prefix}&cEnter a valid whole number." to {_p}
+        stop
+
+    if {_amount} is less than 1:
+        send "{@prefix}&cQuantity must be at least 1." to {_p}
+        stop
+
+    if {_amount} is greater than 1000000:
+        send "{@prefix}&cMaximum quantity is 1,000,000." to {_p}
+        stop
+
+    set {compress::temp::amount::%{_uuid}%} to {_amount}
+    delete {compress::typing::%{_uuid}%}
+
+    send "{@prefix}&aRequired quantity set to %{_amount}%." to {_p}
+
+    wait 1 tick
+    compress_editor({_p})
+
+
+# ==========================================
+# RETURN ITEMS WHEN EDITOR CLOSES
+# ==========================================
+
+on inventory close:
+    if name of event-inventory is not "Compression Editor":
+        stop
+
+    set {_uuid} to uuid of player
+
+    # Preserve editor state while entering quantity
+    if {compress::typing::%{_uuid}%} is true:
+        stop
+
+    if {compress::temp::input::%{_uuid}%} is set:
+        give {compress::temp::input::%{_uuid}%} to player
+        delete {compress::temp::input::%{_uuid}%}
+
+    if {compress::temp::result::%{_uuid}%} is set:
+        give {compress::temp::result::%{_uuid}%} to player
+        delete {compress::temp::result::%{_uuid}%}
+
+    delete {compress::temp::amount::%{_uuid}%}
+
+
+# ==========================================
+# PREVENT INVENTORY DRAG EXPLOITS
+# ==========================================
+
+on inventory drag:
+    if name of player's current inventory is "Compression Editor":
+        cancel event
+
+    if name of player's current inventory is "Item Compressor":
+        cancel event
+# ==========================================
+# AUTO-COMPRESSOR COMMAND
+# ==========================================
+
+command /autocompressor [<text>]:
+    trigger:
+        set {_p} to player
+        set {_sub} to lowercase arg-1
+
+        # ADD COMPRESSOR
+        if {_sub} is "add":
+            if {_p} doesn't have permission "autocompressor.add":
+                send "&cYou don't have permission to do that." to {_p}
+                stop
+
+            set {_tool} to {_p}'s tool
+
+            if {_tool} is air:
+                send "&cHold an item first." to {_p}
+                stop
+
+            if "%lore of {_tool}%" contains "Compressor":
+                send "&cThis item already has Auto-Compressor." to {_p}
+                stop
+
+            set {_lore::*} to lore of {_tool}
+            add "&7Compressor I" to {_lore::*}
+
+            set lore of {_p}'s tool to {_lore::*}
+
+            send "&aAdded Auto-Compressor to your item." to {_p}
+            stop
+
+        # REMOVE COMPRESSOR
+        else if {_sub} is "remove":
+            if {_p} doesn't have permission "autocompressor.add":
+                send "&cYou don't have permission to do that." to {_p}
+                stop
+
+            set {_tool} to {_p}'s tool
+
+            if {_tool} is air:
+                send "&cHold an item first." to {_p}
+                stop
+
+            if "%lore of {_tool}%" doesn't contain "Compressor":
+                send "&cThis item doesn't have Auto-Compressor." to {_p}
+                stop
+
+            set {_old::*} to lore of {_tool}
+
+            loop {_old::*}:
+                if "%loop-value%" doesn't contain "Compressor":
+                    add loop-value to {_new::*}
+
+            set lore of {_p}'s tool to {_new::*}
+
+            send "&aRemoved Auto-Compressor from your item." to {_p}
+            stop
+
+        # TOGGLE COMPRESSOR
+        else if {_sub} is "toggle":
+            if {compress::off::%uuid of {_p}%} is set:
+                delete {compress::off::%uuid of {_p}%}
+                send "&aAuto-Compressor enabled." to {_p}
+            else:
+                set {compress::off::%uuid of {_p}%} to true
+                send "&cAuto-Compressor disabled." to {_p}
+            stop
+
+        # USAGE
+        else:
+            send "&eUsage: /autocompressor <add|remove|toggle>" to {_p}
