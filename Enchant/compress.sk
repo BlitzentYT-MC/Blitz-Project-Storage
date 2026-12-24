@@ -32,7 +32,7 @@ function compress_check(p: player):
     set {_hasCompressor} to false
 
     loop all items in {_p}'s inventory:
-        if "%lore of loop-item%" contains "compressor":
+        if "%lore of loop-item%" contains "compressor" or "Compressor":
             set {_hasCompressor} to true
             stop loop
 
