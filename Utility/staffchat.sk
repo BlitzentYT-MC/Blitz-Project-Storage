@@ -1,7 +1,7 @@
 on load:
     set {sc_prefix} to "&c&lSTAFF&f"
 on first join:
-      set {chat.%{_p}%} to 1 #General Chat
+    set {chat.%{_p}%} to 1 #General Chat
 
 
 command /staffchat [<text>]:
@@ -35,7 +35,6 @@ on chat:
             cancel event
             set {_rawmsg} to message
             set {_msg} to "%{sc_prefix}% %name of player% > &e%{_rawmsg}%"
-            send "%{_msg}%" to {_p}
             loop all players:
                 if loop-player has permission "blitzchat.use":
                     set {_r} to loop-player

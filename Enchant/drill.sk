@@ -88,36 +88,34 @@ on block drop:
 
 
 on break:
-    send "&a[DEBUG 1] Break event triggered!" to player
-
     if player's gamemode is creative:
         stop
 
     set {_p} to player
 
-    send "&e[DEBUG 2] Checking drill..." to {_p}
 
     if {drill::processing::%uuid of {_p}%} is true:
         stop
 
     if {drill::off::%uuid of {_p}%} is set:
-        send "&c[DEBUG] Drill is toggled OFF!" to {_p}
         stop
 
     set {_tool} to {_p}'s tool
 
-    send "&b[DEBUG 3] Tool: %type of {_tool}%" to {_p}
-    send "&b[DEBUG 4] Lore: %lore of {_tool}%" to {_p}
-
-    if "%type of {_tool}%" doesn't contain "pickaxe":
-        send "&c[DEBUG] Not a pickaxe!" to {_p}
+    set {_is-tool} to false
+    set {tool-types::*} to "shovel"
+    add "axe" to {tool-types::*}
+    add "hoe" to {tool-types::*}
+    loop {tool-types::*}:
+        if "%type of {_tool}%" contains loop-value:
+            set {_is-tool} to true
+            stop loop
+    if {_is-tool} is false:
         stop
 
     if "%lore of {_tool}%" doesn't contain "Drill":
-        send "&c[DEBUG] No Drill lore!" to {_p}
         stop
 
-    send "&a[DEBUG 5] Drill successfully activated!" to {_p}
     if player's gamemode is creative:
         stop
 
@@ -132,12 +130,19 @@ on break:
 
     set {_tool} to {_p}'s tool
 
-    if "%type of {_tool}%" doesn't contain "pickaxe":
+    set {_is-tool} to false
+    set {tool-types::*} to "shovel"
+    add "axe" to {tool-types::*}
+    add "hoe" to {tool-types::*}
+    loop {tool-types::*}:
+        if "%type of {_tool}%" contains loop-value:
+            set {_is-tool} to true
+            stop loop
+    if {_is-tool} is false:
         stop
 
     if "%lore of {_tool}%" doesn't contain "Drill":
         stop
-    send "&aDrill activated!" to {_p}
     set {_b} to event-block
     set {_pitch} to pitch of {_p}
     set {_yaw} to yaw of {_p}
@@ -182,8 +187,6 @@ on break:
 
             set {_t} to block at {_loc}
 
-            send "&eA=%{_a}% C=%{_c}% | LOC=%{_loc}% | BLOCK=%type of {_t}%" to {_p}
-
             if {_t} is air or bedrock or water or lava:
                 continue
 
@@ -201,18 +204,26 @@ command /drill [<text>]:
 
             set {_tool} to {_p}'s tool
 
-            if "%type of {_tool}%" doesn't contain "pickaxe":
-                send "&cHold a pickaxe first." to {_p}
+            set {_is-tool} to false
+            set {tool-types::*} to "shovel"
+            add "axe" to {tool-types::*}
+            add "hoe" to {tool-types::*}
+            loop {tool-types::*}:
+                if "%type of {_tool}%" contains loop-value:
+                    set {_is-tool} to true
+                    stop loop
+            if {_is-tool} is false:
+                send "&cHold a tool first!" to {_p}
                 stop
 
             if "%lore of {_tool}%" contains "Drill":
-                send "&cThis pickaxe already has Drill." to {_p}
+                send "&cThis tool already has Drill." to {_p}
                 stop
 
             set {_lore::*} to lore of {_tool}
             add "&7Drill I" to {_lore::*}
             set lore of {_p}'s tool to {_lore::*}
-            send "&aAdded Drill to your pickaxe." to {_p}
+            send "&aAdded Drill to your tool." to {_p}
 
         else if {_sub} is "remove":
             if {_p} doesn't have permission "drill.add":
@@ -232,7 +243,7 @@ command /drill [<text>]:
                     add loop-value to {_new::*}
 
             set lore of {_p}'s tool to {_new::*}
-            send "&aRemoved Drill from your pickaxe." to {_p}
+            send "&aRemoved Drill from your tool." to {_p}
 
         else if {_sub} is "toggle":
             if {drill::off::%uuid of {_p}%} is set:

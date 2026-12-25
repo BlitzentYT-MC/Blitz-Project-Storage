@@ -8,37 +8,26 @@ options:
 
 
 # ==========================================
-# PLACEHOLDER CHECK
-# ==========================================
-
-function compress_placeholder(i: item) :: boolean:
-    if type of {_i} is yellow stained glass pane:
-        if name of {_i} is "&ePlace Ingredient Here":
-            return true
-
-    if type of {_i} is lime stained glass pane:
-        if name of {_i} is "&aPlace Result Here":
-            return true
-
-    return false
-
-
-# ==========================================
 # AUTOMATIC COMPRESSION
 # ==========================================
 
 function compress_check(p: player):
-# Require a Compressor item anywhere in inventory
+    set {_uuid} to uuid of {_p}
+
+    # Check if player toggled auto-compressor off
+    if {compress::off::%{_uuid}%} is true:
+        stop
+
+    # Require a Compressor item anywhere in inventory
     set {_hasCompressor} to false
 
     loop all items in {_p}'s inventory:
-        if "%lore of loop-item%" contains "compressor" or "Compressor":
+        if lowercase "%lore of loop-item%" contains "compressor":
             set {_hasCompressor} to true
             stop loop
 
     if {_hasCompressor} is false:
         stop
-    set {_uuid} to uuid of {_p}
 
     if {compress::busy::%{_uuid}%} is true:
         stop
@@ -67,13 +56,10 @@ function compress_check(p: player):
         set {_count} to 0
 
         loop all items in {_p}'s inventory:
-            if loop-item is {_input}:
+            if 1 of loop-item is 1 of {_input}:
                 add item amount of loop-item to {_count}
 
         while {_count} is greater than or equal to {_required}:
-            if {_p}'s inventory does not contain {_required} of {_input}:
-                stop loop
-
             remove {_required} of {_input} from {_p}'s inventory
             give {_result} to {_p}
 
@@ -87,14 +73,8 @@ function compress_check(p: player):
 # ==========================================
 
 on pickup:
-    if event-entity is not a player:
-        stop
-
-    set {_p} to event-entity
-
     wait 1 tick
-
-    compress_check({_p})
+    compress_check(player)
 
 
 # ==========================================
@@ -158,7 +138,7 @@ function compress_editor(p: player):
     if {_input} is set:
         set slot 11 of {_g} to {_input}
     else:
-        set slot 11 of {_g} to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Click with an item on your cursor"
+        set slot 11 of {_g} to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Left-click with an item on your cursor"
 
     # QUANTITY
     set {_amount} to {compress::temp::amount::%{_uuid}%}
@@ -174,7 +154,7 @@ function compress_editor(p: player):
     if {_result} is set:
         set slot 15 of {_g} to {_result}
     else:
-        set slot 15 of {_g} to lime stained glass pane named "&aPlace Result Here" with lore "&7Click with an item on your cursor"
+        set slot 15 of {_g} to lime stained glass pane named "&aPlace Result Here" with lore "&7Left-click with an item on your cursor"
 
     set slot 22 of {_g} to lime dye named "&aSave Recipe"
     set slot 26 of {_g} to arrow named "&7Back"
@@ -206,7 +186,7 @@ on inventory click:
         if {_open} is not "Compression Editor":
             stop
 
-    # Prevent shift-clicking
+    # Block exploit click types
     if click type is left mouse button with shift:
         cancel event
         stop
@@ -215,8 +195,15 @@ on inventory click:
         cancel event
         stop
 
-    # Prevent number-key swapping
     if click type is number key:
+        cancel event
+        stop
+
+    if click type is swap offhand:
+        cancel event
+        stop
+
+    if click type is double click:
         cancel event
         stop
 
@@ -227,10 +214,12 @@ on inventory click:
     # ======================================
 
     if {_open} is "Item Compressor":
-        cancel event
 
-        if name of event-inventory is not {_open}:
+        # Allow normal player inventory interaction
+        if clicked inventory is {_p}'s inventory:
             stop
+
+        cancel event
 
         if {_slot} is 49:
             delete {compress::temp::input::%{_uuid}%}
@@ -266,10 +255,14 @@ on inventory click:
     if {_open} is "Compression Editor":
 
         # Allow normal player inventory interaction
-        if name of event-inventory is not {_open}:
+        if clicked inventory is {_p}'s inventory:
             stop
 
         cancel event
+
+        # Only allow left-click in the editor GUI
+        if click type is not left mouse button:
+            stop
 
         # INGREDIENT SLOT
         if {_slot} is 11:
@@ -291,7 +284,7 @@ on inventory click:
                 else:
                     set cursor slot of {_p} to air
 
-                set slot 11 of event-inventory to {_item}
+                set slot 11 of clicked inventory to {_item}
                 stop
 
             set {_old} to {compress::temp::input::%{_uuid}%}
@@ -300,7 +293,7 @@ on inventory click:
                 set cursor slot of {_p} to {_old}
                 delete {compress::temp::input::%{_uuid}%}
 
-                set slot 11 of event-inventory to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Click with an item on your cursor"
+                set slot 11 of clicked inventory to yellow stained glass pane named "&ePlace Ingredient Here" with lore "&7Left-click with an item on your cursor"
 
             stop
 
@@ -324,7 +317,7 @@ on inventory click:
                     stop
 
                 set {compress::temp::result::%{_uuid}%} to {_cursor}
-                set slot 15 of event-inventory to {_cursor}
+                set slot 15 of clicked inventory to {_cursor}
                 set cursor slot of {_p} to air
                 stop
 
@@ -334,7 +327,7 @@ on inventory click:
                 set cursor slot of {_p} to {_old}
                 delete {compress::temp::result::%{_uuid}%}
 
-                set slot 15 of event-inventory to lime stained glass pane named "&aPlace Result Here" with lore "&7Click with an item on your cursor"
+                set slot 15 of clicked inventory to lime stained glass pane named "&aPlace Result Here" with lore "&7Left-click with an item on your cursor"
 
             stop
 
@@ -481,13 +474,21 @@ on inventory drag:
 
     if name of player's current inventory is "Item Compressor":
         cancel event
+
+
 # ==========================================
 # AUTO-COMPRESSOR COMMAND
 # ==========================================
 
 command /autocompressor [<text>]:
+    executable by: players
     trigger:
         set {_p} to player
+
+        if arg-1 is not set:
+            send "&eUsage: /autocompressor <add|remove|toggle>" to {_p}
+            stop
+
         set {_sub} to lowercase arg-1
 
         # ADD COMPRESSOR
@@ -502,7 +503,7 @@ command /autocompressor [<text>]:
                 send "&cHold an item first." to {_p}
                 stop
 
-            if "%lore of {_tool}%" contains "Compressor":
+            if lowercase "%lore of {_tool}%" contains "compressor":
                 send "&cThis item already has Auto-Compressor." to {_p}
                 stop
 
@@ -526,14 +527,14 @@ command /autocompressor [<text>]:
                 send "&cHold an item first." to {_p}
                 stop
 
-            if "%lore of {_tool}%" doesn't contain "Compressor":
+            if lowercase "%lore of {_tool}%" doesn't contain "compressor":
                 send "&cThis item doesn't have Auto-Compressor." to {_p}
                 stop
 
             set {_old::*} to lore of {_tool}
 
             loop {_old::*}:
-                if "%loop-value%" doesn't contain "Compressor":
+                if lowercase "%loop-value%" doesn't contain "compressor":
                     add loop-value to {_new::*}
 
             set lore of {_p}'s tool to {_new::*}

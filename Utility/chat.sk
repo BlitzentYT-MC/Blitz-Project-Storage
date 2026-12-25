@@ -1,0 +1,8 @@
+on chat:
+    set {_msg} to message
+    set {_p} to player
+    set {_prefix} to colored placeholder "luckperms_prefix" from player
+    cancel event
+    loop all players:
+        set {_r} to loop-player
+        send "%{_prefix}% %name of {_p}% &e» &r%{_msg}%" to {_r}
