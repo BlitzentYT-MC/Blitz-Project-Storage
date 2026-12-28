@@ -1,3 +1,12 @@
+function fortune_check(i: item) :: integer:
+    loop lore of {_i}:
+        set {_line} to uncolored loop-value
+        if lowercase {_line} contains lowercase "fortune":
+            set {_parts::*} to {_line} split at " "
+            set {_num} to last element of {_parts::*} parsed as integer
+            if {_num} is set:
+                return {_num}
+    return 0
 on break:
     if player's gamemode is creative:
         stop
@@ -6,10 +15,15 @@ on break:
     set {_p} to player
     set {_key} to "%type of event-block%"
     set {_xp} to the dropped experience
+    set {_t} to tool of {_p}
     cancel the drops of items
     if {cd::replace::%{_key}%} is not true:
         set {_drops::*} to drops of event-block using {_p}'s tool
-        give {_drops::*} to {_p}
+        loop {drops::*}:
+            set {_d} to loop-value
+            set {_fortune} to fortune_check({_t})
+            set item amount of {_d} to (item amount of {_d}) + {_fortune}
+
     if {_xp} is set:
         set the dropped experience to 0
         drop {_xp} at location of {_p}
@@ -23,3 +37,29 @@ command /drop2inv:
         else:
             set {d2i::enabled::%uuid of player%} to true
             send "&aDrop2Inv enabled."
+
+command /fortune <text> [<num>]:
+    permission: fortune.use
+    trigger:
+        set {_p} to player
+        set {_t} to tool of {_p}
+        if lowercase arg-1 is "add":
+            if arg-2 is set:
+                if arg-2 is less than or equal to 100:
+                    if arg-2 is greater than 0:
+                        loop lore of {_t}:
+                            if lowercase loop-value contains lowercase "fortune":
+                                send "&cThis tool already has fortune!"
+                                stop
+                        add "&7Fortune %arg-2%" to lore of {_t}
+                        send "&aAdded Fortune &e%arg-2%&a to your tool!"
+                        set tool of {_p} to {_t}
+        if lowercase arg-1 is "remove":
+            set {_new::*} to nothing
+            loop lore of {_t}:
+                if lowercase loop-value contains lowercase "fortune":
+                    continue
+                else:
+                    add loop-value to {_new::*}
+            set lore of {_t} to {_new::*}
+            set tool of {_p} to {_t}

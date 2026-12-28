@@ -1,0 +1,18 @@
+function fortune_check(i: item) :: integer:
+    loop lore of {_i}:
+        set {_line} to uncolored loop-value
+        if lowercase {_line} contains lowercase "fortune":
+            set {_parts::*} to {_line} split at " "
+            set {_num} to last element of {_parts::*} parsed as integer
+            if {_num} is set:
+                return {_num}
+    return 0
+on break:
+    set {_p} to player
+    set {drops::*} to drops of event-block {_p}'s tool
+    cancel drops of items
+    loop {drops::*}:
+        set {_d} to loop-value
+        set {_fortune} to fortune_check({_t})
+        set item amount of {_d} to (item amount of {_d}) + {_fortune}
+        drop {_d} at position of player
