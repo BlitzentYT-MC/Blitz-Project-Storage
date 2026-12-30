@@ -208,16 +208,15 @@ function drill_process(p: player, b: block, tool: item):
             if random number between 0 and 100 is less than {_chance}:
                 add loop-value to {_items::*}
 
-    if {_d2i} is true:
-        set {_fortune} to fortune_check({_tool})
-        loop {_items::*}:
-            set {_d} to loop-value
-            if {_fortune} is greater than 0:
-                set item amount of {_d} to (item amount of {_d}) + {_fortune}
+    set {_fortune} to fortune_check({_tool})
+    loop {_items::*}:
+        set {_d} to loop-value
+        if {_fortune} is greater than 0:
+            set item amount of {_d} to (item amount of {_d}) + {_fortune}
+        if {_d2i} is true:
             give {_d} to {_p}
-    else:
-        loop {_items::*}:
-            drop loop-value at location of {_b}
+        else:
+            drop {_d} at location of {_b}
 
     set block at location of {_b} to air
 
@@ -239,20 +238,24 @@ on break:
     set {_uuid} to uuid of {_p}
     set {_key} to "%type of event-block%"
     set {_tool} to {_p}'s tool
+    set {_fortune} to fortune_check({_tool})
     set {_gaveItems} to false
 
-    # --- Custom Drops ---
+    # --- Custom Drops (now with Fortune!) ---
     if {cd::blocks::%{_key}%} is set:
         if {cd::replace::%{_key}%} is true:
             cancel the drops of items
         loop {cd::drops::%{_key}%::*}:
             set {_chance} to {cd::chance::%{_key}%::%loop-index%}
             if random number between 0 and 100 is less than {_chance}:
+                set {_d} to loop-value
+                if {_fortune} is greater than 0:
+                    set item amount of {_d} to (item amount of {_d}) + {_fortune}
                 if {d2i::enabled::%{_uuid}%} is true:
-                    give loop-value to {_p}
+                    give {_d} to {_p}
                     set {_gaveItems} to true
                 else:
-                    drop loop-value at location of event-block
+                    drop {_d} at location of event-block
 
     # --- Drill ---
     if {drill::processing::%{_uuid}%} is not true:
@@ -300,12 +303,11 @@ on break:
                             set {_gaveItems} to true
                     delete {drill::processing::%{_uuid}%}
 
-    # --- Drop2Inv & Fortune ---
+    # --- Drop2Inv & Fortune (vanilla drops) ---
     if {d2i::enabled::%{_uuid}%} is true:
         set {_xp} to the dropped experience
         cancel the drops of items
         if {cd::replace::%{_key}%} is not true:
-            set {_fortune} to fortune_check({_tool})
             set {_drops::*} to drops of event-block using {_tool}
             loop {_drops::*}:
                 set {_d} to loop-value
