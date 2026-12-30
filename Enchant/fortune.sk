@@ -15,4 +15,4 @@ on break:
         set {_d} to loop-value
         set {_fortune} to fortune_check({_t})
         set item amount of {_d} to (item amount of {_d}) + {_fortune}
-        drop {_d} at position of player
+        give {_d} to {_p}
